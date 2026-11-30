@@ -366,7 +366,6 @@ export function EmployeeWorkCard({ reply, disabled, send, attach, children, onEd
   return <section className="employee-work-result" aria-label={reply.title}>
     <h3>{reply.title}</h3>
     <p>{reply.text}</p>
-    {reply.welfare_groups && <WelfareProgramChoices groups={reply.welfare_groups} disabled={disabled} send={send} />}
     {reply.planner && <LeavePlannerCard initial={reply.planner} disabled={disabled} onPrepared={acceptPrepared}/>}
     {chart.length > 0 && <figure className="employee-work-chart">
       <figcaption>주별 마감 실근로시간</figcaption>
@@ -375,7 +374,6 @@ export function EmployeeWorkCard({ reply, disabled, send, attach, children, onEd
     {reply.tables.map(table => <ResultTable key={table.title} table={table} />)}
     {reply.access_scope === 'REFERENCE' && reply.data_source === 'KEPCO_ORIGINAL'
       && <Link className="employee-work-button" to="/hr/benefits">복지 조건 비교·신청 초안 열기</Link>}
-    {reply.welfare_profile && <WelfareProfileForm disabled={disabled} onSaved={() => send('내 복지혜택 추천해줘')} />}
     {reply.items && reply.items.length > 0 && <ul className="employee-work-items">
       {reply.items.map(item => <ItemRow key={item.id} start={item} onEdit={onEdit} onChanged={onChanged} onPrepared={acceptPrepared}/>)}
     </ul>}
@@ -396,5 +394,7 @@ export function EmployeeWorkCard({ reply, disabled, send, attach, children, onEd
         const href = workSource(source.path);
         return <li key={index}>{href ? <a href={href} target="_blank" rel="noreferrer">{source.title} · 원문 보기</a> : source.title}</li>;
       })}</ul>}</details>}
+    {reply.welfare_groups && <WelfareProgramChoices groups={reply.welfare_groups} disabled={disabled} send={send} />}
+    {reply.welfare_profile && <WelfareProfileForm disabled={disabled} onSaved={() => send('내 복지혜택 추천해줘')} />}
   </section>;
 }

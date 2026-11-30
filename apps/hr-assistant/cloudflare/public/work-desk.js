@@ -172,8 +172,26 @@ function drawPublicRules(area, rules, heading = "공개 법령 근거") {
   }
 }
 
-function draw(result, item) {
-  const area = el("desk-result");
+export function drawWelfare(area, result) {
+  put(area, "p", result.text);
+  if (result.recommendations.length) {
+    const list = put(area, "ul", "");
+    for (const { title, reason } of result.recommendations) put(list, "li", title + " · " + reason);
+  }
+  if (result.missing.length) put(area, "p", "추가로 확인할 항목 " + result.missing.join(", "));
+  const details = put(area, "details", "");
+  put(details, "summary", "근거 및 출처");
+  put(details, "p", "직원 시연 기록과 예시 제도를 사용했습니다. 실제 회사 제도와 신청 일정은 담당 부서에서 확인해 주세요.");
+  const links = put(details, "ul", "");
+  for (const source of result.links) {
+    const link = put(put(links, "li", ""), "a", source.title);
+    link.href = source.url;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+  }
+}
+
+function draw(result, item, area = el("desk-result")) {
   area.replaceChildren();
   if (result.kind === "message") {
     put(area, "p", result.text);
@@ -181,6 +199,20 @@ function draw(result, item) {
   }
   if (result.kind === "record") {
     table(area, result.record);
+    return;
+  }
+  if (result.kind === "welfare_recommendations") {
+    drawWelfare(area, result);
+    const at = context;
+    const actions = put(area, "div", "");
+    actions.className = "action-line";
+    const draft = put(area, "div", "");
+    for (const { title } of result.recommendations) {
+      button(actions, title + " 신청서 작성", async () => {
+        const form = await json("assistant", "POST", { template: "benefit_request", text: "복리후생 제도: " + title });
+        if (at === context && draft.isConnected) draw(form, undefined, draft);
+      });
+    }
     return;
   }
   if (result.kind === "allowance_quote") {

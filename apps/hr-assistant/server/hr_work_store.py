@@ -108,13 +108,17 @@ def example_data(identity):
 
 def provision_personal(conn, identity):
     """Seed personal fixtures only at account setup, preserving subsequently missing or edited values."""
+    from .hr_welfare import provision_demo_facts
+
     owner = identity['id']
     conn.execute('CREATE TABLE IF NOT EXISTS hr_personal_setup(owner TEXT PRIMARY KEY REFERENCES accounts(id))')
     if not conn.execute('INSERT OR IGNORE INTO hr_personal_setup(owner) VALUES (?)', (owner,)).rowcount:
+        provision_demo_facts(conn, identity)
         return
     if not conn.execute('SELECT 1 FROM hr_work_data WHERE owner=? LIMIT 1', (owner,)).fetchone():
         conn.executemany('INSERT OR IGNORE INTO hr_work_data VALUES (?,?,?)',
                          [(owner, key, encode(value)) for key, value in example_data(identity).items()])
+    provision_demo_facts(conn, identity)
     planned = []
     day = date(2026, 11, 14)
     while day <= date(2026, 12, 31):

@@ -181,6 +181,15 @@ def _snapshot_row(conn, identity, period):
         (identity['id'], identity['tenant_id'], identity['employee_id'], period)).fetchone()
 
 
+def latest_own_snapshot_period(session, through, *, connection):
+    identity = principal(session)
+    return connection.execute(
+        """SELECT max(period) FROM snapshots
+           WHERE account_id=? AND tenant_id=? AND period<=?""",
+        (identity['id'], identity['tenant_id'], through),
+    ).fetchone()[0]
+
+
 class PersonalPeriodMissing(data.DataUnavailable):
     pass
 

@@ -1,9 +1,10 @@
-import { switchDesk } from "./work-desk.js";
+import { drawWelfare, switchDesk } from "./work-desk.js";
 
 const TEAM = "/api/team-demo";
 const SESSION = "/api/benefits/session";
 const el = (id) => document.getElementById(id);
 let role = "reference";
+let portalRevision = 0;
 
 function append(parent, tag, text) {
   const node = document.createElement(tag);
@@ -57,6 +58,17 @@ async function requests() {
   }
 }
 
+async function welfareRecommendations(revision) {
+  const result = await request(TEAM + "/welfare-recommendations");
+  if (revision !== portalRevision) return;
+  const area = el("welfare-result");
+  area.replaceChildren();
+  drawWelfare(area, result);
+  if (result.recommendations.length === 1) {
+    el("welfare").elements.program.value = result.recommendations[0].title;
+  }
+}
+
 async function forms() {
   const { items } = await request(TEAM + "/forms");
   const list = el("forms");
@@ -92,17 +104,23 @@ async function onboarding() {
 }
 
 async function portal() {
+  const revision = ++portalRevision;
   const session = await request(SESSION);
+  if (revision !== portalRevision) return;
   role = session.portal_role;
   const signedIn = role === "employee" || role === "hr_staff";
   el("sign-in").hidden = signedIn;
   el("logout").hidden = !signedIn;
   el("portal").hidden = !signedIn;
   el("onboarding").hidden = role !== "hr_staff";
+  el("welfare-result").replaceChildren();
+  el("welfare").reset();
+  el("welfare-application").open = false;
   const desk = switchDesk(role);
   if (signedIn) {
     el("role").textContent = session.name;
-    await Promise.all([desk, requests(), forms(), role === "hr_staff" ? onboarding() : Promise.resolve()]);
+    await Promise.all([desk, requests(), welfareRecommendations(revision), forms(),
+      role === "hr_staff" ? onboarding() : Promise.resolve()]);
   } else {
     await desk;
   }

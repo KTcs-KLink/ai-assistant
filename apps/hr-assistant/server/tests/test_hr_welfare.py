@@ -34,7 +34,7 @@ def clients(tmp_path,monkeypatch,originals):
  app=FastAPI()
  for router in (benefits_api.router,hr_api.router,hr_work_api.router, __import__('server.hr_tools',fromlist=['router']).router):app.include_router(router)
  result={}
- for name in ('hr.a','hr.c'):
+ for name in ('hr.a','hr.b','hr.c'):
   client=TestClient(app);a=next(a for a in accounts if a['username']==name)
   assert client.post('/api/benefits/session/personal-login',json={k:a[k] for k in ('username','password')}).status_code==200
   result[name]=client
@@ -152,8 +152,9 @@ def test_recommendation_uses_employee_snapshot_without_legacy_benefit_fixtures(c
  monkeypatch.setattr(store,'records',lambda *a,**k:(_ for _ in ()).throw(AssertionError('fixture record read')))
  reply=ask(clients['hr.c'],'내 복지혜택 추천해줘')['result']
  assert reply['synthetic'] is False and reply['data_source']=='KEPCO_ORIGINAL'
- assert '7개월' not in reply['text'] and '직원의 시연 DB를 조회' in reply['text']
- assert any('장기근속격려금' in cell for row in reply['tables'][1]['rows'] for cell in row)
+ assert '정기건강진단' in reply['text'] and '한전' not in reply['text']
+ assert len(reply['tables'])==1
+ assert any('장기근속격려금 폐지' in source['title'] for source in reply['sources'])
  assert reply['welfare_profile']
  for question in [program['prompt'] for group in reply['welfare_groups'] for program in group['programs']]:
   response=clients['hr.c'].post(WORK+'/form-draft',data={'text':question})
@@ -165,7 +166,7 @@ def test_employee_facts_and_supplements_are_owner_scoped(clients):
  a,b=clients['hr.a'],clients['hr.c']
  before=a.get(WORK+'/welfare-profile').json()['facts']
  other_before=b.get(WORK+'/welfare-profile').json()['facts']
- assert before['active'] and before['employee_kind']=='employee' and before['child_school'] is None
+ assert before['active'] and before['employee_kind']=='employee' and before['child_school']=='high'
  facts=dict(company='KEPCO',employee_kind='contract',active=True,child_school='university',child_enrolled=True)
  saved=a.put(WORK+'/welfare-profile',json=dict(consent=True,facts=facts))
  assert saved.status_code==200 and saved.json()['source']=='LOCAL_EMPLOYEE_DB'
@@ -179,6 +180,25 @@ def test_employee_facts_and_supplements_are_owner_scoped(clients):
  assert a.put(WORK+'/welfare-profile',json=dict(consent=False,facts=facts)).status_code==200
  assert a.get(WORK+'/welfare-profile').json()['facts']==before
  assert clients['anonymous'].get(WORK+'/welfare-profile').status_code==401
+
+
+def test_welfare_recommendation_after_month_rollover_uses_only_own_persisted_facts(clients, monkeypatch):
+    monkeypatch.setattr(hr_employee_work, 'today', lambda: date(2026, 12, 1))
+    for name, school, title, other_title in (
+        ('hr.a', 'high', '고등학교 학자금 지원', '대학교 학자금 대부'),
+        ('hr.b', 'university', '대학교 학자금 대부', '고등학교 학자금 지원'),
+    ):
+        client = clients[name]
+        profile = client.get(WORK + '/welfare-profile').json()
+        assert profile['source'] == 'LOCAL_EMPLOYEE_DB'
+        assert set(profile['database_fields']) == {'active', 'employee_kind'}
+        assert profile['facts']['active'] is True and profile['facts']['after_hours_work'] is None
+        assert profile['facts']['child_school'] == school and 'child_school' in profile['demo_fields']
+        reply = ask(client, '내 복지혜택 추천해줘')['result']
+        assert title in reply['text'] and other_title not in reply['text']
+        assert '한전' not in reply['text'] and reply['sources']
+        specific = ask(client, title + ' 받을 수 있어?')['result']
+        assert [row[0] for row in specific['tables'][0]['rows']] == [title]
 
 @pytest.mark.parametrize(('key','value'),[('company','KTCS'),('child_school','high'),('child_enrolled',False)])
 def test_scope_exclusions_and_education_are_not_replaced_with_age_or_tenure(clients,key,value):

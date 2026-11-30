@@ -41,7 +41,9 @@ def test_reference_guest_and_two_local_employees_share_only_public_rules(tmp_pat
             profile = client.get('/api/benefits/hr/work/welfare-profile').json()
             assert profile['source'] == 'LOCAL_EMPLOYEE_DB'
             assert profile['facts']['active'] is True
-            assert profile['facts']['child_school'] is None
+            expected_school = {'hr.a': 'high', 'hr.b': 'university'}.get(account['username'])
+            assert profile['facts']['child_school'] == expected_school
+            assert ('child_school' in profile['demo_fields']) == (expected_school is not None)
             values = {**profile['facts'], 'active':False, 'child_school':'high'}
             updated = client.put('/api/benefits/hr/work/welfare-profile', json={'facts':values,'consent':True}).json()
             assert updated['facts']['active'] is True and updated['facts']['child_school'] == 'high'

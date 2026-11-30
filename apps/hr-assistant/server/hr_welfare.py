@@ -10,6 +10,8 @@ from pydantic import BaseModel, ConfigDict
 from . import hr_data_policy, hr_evidence, hr_work_store as store
 
 MAP = json.loads((Path(__file__).with_name('data') / 'welfare-source-map.json').read_text(encoding='utf-8'))
+DEMO_FACTS = json.loads((Path(__file__).with_name('data') / 'welfare-demo-facts.json').read_text(encoding='utf-8'))
+DEMO_FACTS_KIND = 'welfare_demo_facts'
 APPLY = 'HF-e97a8f1095640d431b5c0dfbe9ed'
 STUDENT = 'HF-02bc8bcef162af44255e66378f62'
 PARENT = 'HF-f4be1f17bd21bb3d037ac57a0347'
@@ -70,43 +72,81 @@ class Facts(BaseModel):
  owns_home: bool | None = None
  work_clothing_required: bool | None = None
 
+
+def demo_facts(scenario):
+    return Facts.model_validate(DEMO_FACTS.get(scenario, {})).model_dump(exclude_none=True)
+
+
+def provision_demo_facts(conn, identity):
+    facts = demo_facts(identity['scenario'])
+    if facts:
+        conn.execute(
+            'INSERT OR IGNORE INTO hr_work_data(owner,kind,body) VALUES (?,?,?)',
+            (identity['id'], DEMO_FACTS_KIND, json.dumps(facts, ensure_ascii=False)),
+        )
+
+
 def employee_database_facts(session, conn):
- from . import calculation_data, hr_identity
- from .hr_employee_work import today
- query=hr_identity.own_query(session,'work',period=today().strftime('%Y-%m'))
- try:
-  raw=hr_identity.fetch(session,query,connection=conn)
- except calculation_data.DataUnavailable:
-  return {}
- employee=raw['employees'][0]
- facts={'active':employee['active']}
- kind={'regular_full_time':'employee','contract':'contract'}.get(employee.get('employment_type'))
- if kind:facts['employee_kind']=kind
- if any((row.get('overtime_minutes') or 0)>0 for row in raw['attendance_records']):
-  facts['after_hours_work']=True
- return facts
+    from . import calculation_data, hr_identity
+    from .hr_employee_work import today
+
+    as_of = today()
+    query = hr_identity.own_query(session, 'work', period=as_of.strftime('%Y-%m'))
+    current_period = True
+    try:
+        try:
+            raw = hr_identity.fetch(session, query, connection=conn)
+        except hr_identity.PersonalPeriodMissing:
+            previous_period = hr_identity.latest_own_snapshot_period(session, query.period, connection=conn)
+            if previous_period is None:
+                return {}
+            current_period = False
+            raw = hr_identity.fetch(session, hr_identity.own_query(session, 'work', period=previous_period),
+                                    connection=conn)
+    except calculation_data.DataUnavailable:
+        return {}
+
+    employee = raw['employees'][0]
+    facts = {'active': employee['active']}
+    kind = {'regular_full_time': 'employee', 'contract': 'contract'}.get(employee.get('employment_type'))
+    if kind:
+        facts['employee_kind'] = kind
+    if current_period and any(
+        row['worked_on'] <= as_of.isoformat() and row['approval_status'] == 'approved'
+        and (row.get('overtime_minutes') or 0) > 0 for row in raw['attendance_records']
+    ):
+        facts['after_hours_work'] = True
+    return facts
 
 def profile(session,conn=None):
  identity=session.get('personal_identity')
- if session.get('mode')=='reference' or not identity:
+ if session.get('mode')=='reference' or not identity or hr_data_policy.reference_only():
   return dict(facts=Facts().model_dump(),consent=False,source='NOT_CONNECTED',authoritative=False)
  if conn is None:
   with store.connection() as reader:return profile(session,reader)
  row=conn.execute("SELECT body FROM hr_work_data WHERE owner=? AND kind='welfare_profile'",(identity['id'],)).fetchone()
  record=json.loads(row['body']) if row else {}
  consent=record.get('source')=='USER_PROVIDED' and record.get('consent') is True
- facts=Facts.model_validate(record['facts']).model_dump() if consent else Facts().model_dump()
- stored=employee_database_facts(session,conn) if not hr_data_policy.reference_only() else {}
- facts.update(stored)
- return dict(facts=facts,consent=consent,source='LOCAL_EMPLOYEE_DB' if stored else 'USER_PROVIDED' if consent else 'NOT_CONNECTED',
-             database_fields=list(stored),authoritative=False)
+ provided=Facts.model_validate(record['facts']).model_dump(exclude_none=True) if consent else {}
+ demo_row=conn.execute('SELECT body FROM hr_work_data WHERE owner=? AND kind=?',
+                       (identity['id'],DEMO_FACTS_KIND)).fetchone()
+ demo=Facts.model_validate_json(demo_row['body']).model_dump(exclude_none=True) if demo_row else {}
+ stored=employee_database_facts(session,conn)
+ facts=Facts.model_validate({**demo,**provided,**stored}).model_dump()
+ return dict(facts=facts,consent=consent,
+             source='LOCAL_EMPLOYEE_DB' if stored or demo else 'USER_PROVIDED' if provided else 'NOT_CONNECTED',
+             database_fields=list(stored),demo_fields=[key for key in demo if key not in provided and key not in stored],
+             authoritative=False)
 
 def save_profile(session,facts,consent):
  from . import hr_identity
  identity=hr_identity.principal(session)
  with store.connection(write=True) as conn:
-  locked=profile(session,conn).get('database_fields',[])
-  provided=facts.model_dump(exclude=set(locked)) if consent else {}
+  current=profile(session,conn)
+  provided=facts.model_dump(exclude=set(current['database_fields']),exclude_none=True) if consent else {}
+  for key in current['demo_fields']:
+   if provided.get(key)==current['facts'][key]:
+    provided.pop(key,None)
   store.save_record(conn,identity['id'],'welfare_profile',dict(facts=provided,consent=consent,source='USER_PROVIDED',updated_at=datetime.now(timezone.utc).isoformat()))
  session.pop('hr',None)
  return profile(session)
@@ -235,27 +275,49 @@ def links(cards):
  return list(seen.values())
 
 def recommendation(session,question,as_of=None):
- from . import hr_employee_work as work
- cards=catalog(session,question,as_of)
- reference=session.get('mode')=='reference'
- rows=[]
- groups=grouped_programs(cards)
- for group in groups:
-  variants=group['programs'];states={c['situation_match'] for c in variants}
-  status='개인 조건과 유사한 유형 있음' if 'self_report_matches' in states else '개인 조건 미확인' if 'unknown' in states else '원문 조건 차이 확인'
-  missing=list(dict.fromkeys(x for c in variants for x in c['missing_information']))
-  next_step='운영기준 문의' if all(c['request_mode']=='inquiry' for c in variants) else '유형 선택 후 신청 초안 작성'
-  rows.append((group['title']+' · '+(' / '.join(c['title'] for c in variants)),status,', '.join(missing) or '본인 입력·원장 검증 전',next_step+' · '+COMMON_HOLD))
- original=originals()[ABOLISHED]
- options={} if reference else dict(welfare_profile=True,welfare_groups=choices(cards),followups=[])
- return reply('원문 기반 복지혜택 추천 후보',f'한전 원문에서 확인한 {len(cards)}개 제도·안내를 {len(groups)}개 분야로 묶었습니다. '
-  +('복지 화면에서 재직·가족·근무 조건을 직접 입력하면 관련 제도를 먼저 볼 수 있습니다.' if reference
-    else '로그인한 직원의 시연 DB를 조회했습니다. 추가로 필요한 조건만 입력해 주세요.' if cards and cards[0]['personal_data_source']=='LOCAL_EMPLOYEE_DB'
-    else '개인 조건은 '+('본인 입력·원장 미검증' if cards and cards[0]['personal_data_source']=='USER_PROVIDED' else '미연결')+' 상태입니다.')
-  +' '+COMMON_HOLD,
-  tables=[work.grid('실제 원문 제도·필요한 개인 조건',('제도','조건 대조','입력할 정보','추가 확인할 근거'),rows),work.grid('폐지 내용 확인 · 추천 제외',('원문 위치','원문'),[(original['section'],original['text'])])],
-  sources=[*links(cards),dict(title='한전 원문 · '+original['section'],path='/api/benefits/hr/sources/'+original['id'])],
-  access_scope='REFERENCE' if reference else 'SELF',**options)
+    from . import hr_employee_work as work
+
+    cards = catalog(session, question, as_of)
+    requested = set(mentioned_programs(question))
+    if requested:
+        cards = [card for card in cards if card['title'] in requested]
+    reference = session.get('mode') == 'reference'
+    matches = [card['title'] for card in cards if card['situation_match'] == 'self_report_matches']
+    pending = any(card['situation_match'] == 'unknown' for card in cards)
+    if matches:
+        text = ', '.join(matches) + '부터 확인해 보세요. 신청 전에는 회사 적용 여부와 접수 일정을 확인해 주세요.'
+    elif pending:
+        text = '아래 조건을 확인하면 신청을 준비할 수 있는 항목을 좁힐 수 있습니다.'
+    else:
+        text = '등록된 조건에 해당하는 항목이 없습니다. 아래에서 다른 조건을 확인할 수 있습니다.'
+
+    rows = []
+    for group in grouped_programs(cards):
+        variants = group['programs']
+        matching = [card for card in variants if card['situation_match'] == 'self_report_matches']
+        unresolved = [card for card in variants if card['situation_match'] == 'unknown']
+        focus = matching or unresolved or variants
+        missing = dict.fromkeys(check['label'] for card in focus for check in card['checks']
+                                if check['state'] == 'unknown' and check['id'] != 'company')
+        status = '조건 일치' if matching else '추가 확인' if unresolved else '조건 다름'
+        if missing:
+            detail = ', '.join(missing)
+        elif matching:
+            detail = '신청 가능 여부·일정 확인'
+        else:
+            detail = ', '.join(dict.fromkeys(check['label'] for card in focus for check in card['checks']
+                                             if check['state'] == 'fail' and check['id'] != 'company'))
+        rows.append((' / '.join(card['title'] for card in variants), status, detail))
+
+    sources = links(cards)
+    if not requested:
+        original = originals()[ABOLISHED]
+        sources.append(dict(title='장기근속격려금 폐지 · ' + original['section'],
+                            path='/api/benefits/hr/sources/' + original['id']))
+    options = {} if reference else dict(welfare_profile=True, welfare_groups=choices(cards), followups=[])
+    return reply('내 복지 추천', text,
+                 tables=[work.grid('복지 추천 결과', ('제도', '조건 확인', '다음에 확인할 항목'), rows)],
+                 sources=sources, access_scope='REFERENCE' if reference else 'SELF', **options)
 
 def recommend(context):
  return recommendation(context.session,context.question,context.as_of)
@@ -267,7 +329,7 @@ def reference_preparation(session,question):
  if not cards:
   return reply('복지 신청 항목 확인','복지 화면에서 원문과 연결된 제도를 선택해 주세요.',access_scope='REFERENCE')
  rows=[(card['title'],' · '.join(card['missing_information']),' · '.join(card['exceptions'])) for card in cards]
- return reply('복지 신청 준비','복지 화면에서 해당 제도의 초안에 신청 내용과 확인한 증빙을 적을 수 있습니다. '+COMMON_HOLD,
+ return reply('복지 신청 준비','신청 내용과 준비한 증빙을 정리해 주세요. 실제 접수 방법은 담당 부서에서 확인할 수 있습니다.',
   tables=[work.grid('신청 전 확인할 항목',('제도','확인할 조건','추가 확인'),rows)],sources=links(cards),access_scope='REFERENCE')
 
 def draft(context):
@@ -288,7 +350,7 @@ def draft(context):
  if not hr_data_policy.reference_only() and context.session.get('personal_identity'):
   text='문의 내용을 입력하고 확인하면 시연 복리후생 담당자에게 전달됩니다.' if inquiry else '신청 정보를 채우고 확인하면 시연 복리후생 담당자에게 검토를 요청합니다. 결과는 내 복지 신청 상태에서 확인할 수 있습니다.'
  else:
-  text='한전 원문을 참고해 문의 내용을 작성해 주세요.' if inquiry else '한전 원문을 참고해 신청 내용을 작성해 주세요. 회사 공식 접수 경로는 확인이 필요합니다.'
+  text='문의할 내용을 작성해 주세요.' if inquiry else '신청 내용과 증빙을 작성해 주세요. 실제 접수 방법은 담당 부서에서 확인해 주세요.'
  return reply(form_title(values.get('program')),text,
   draft=store.make_draft('benefit_request',values),attachment='benefit',welfare_profile=True,
   tables=[work.grid('신청에 확인할 원문과 누락값',('제도','필요한 정보·근거'),[(c['title'],' / '.join([*c['missing_information'],*c['exceptions']])) for c in ([card] if card else cards)])],sources=links([card] if card else cards))

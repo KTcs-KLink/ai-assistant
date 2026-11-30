@@ -47,16 +47,6 @@
   line-height: 1.65;
 }
 
-.welfare-hero .welfare-data-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 8px;
-  color: var(--welfare-accent);
-  font-size: 12px;
-  font-weight: 690;
-}
-
 .welfare-dashboard .welfare-button,
 .welfare-dialog .welfare-button {
   display: inline-flex;

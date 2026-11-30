@@ -19,7 +19,7 @@ const fields = [
 ] as const;
 type Key = typeof fields[number][0];
 export type WelfareFacts = Partial<Record<Key, string | boolean | null>>;
-interface Profile { facts: WelfareFacts; consent: boolean; source: 'NOT_CONNECTED' | 'USER_PROVIDED' | 'LOCAL_EMPLOYEE_DB'; database_fields?: Key[]; authoritative: false }
+interface Profile { facts: WelfareFacts; consent: boolean; source: 'NOT_CONNECTED' | 'USER_PROVIDED' | 'LOCAL_EMPLOYEE_DB'; database_fields?: Key[]; demo_fields?: Key[]; authoritative: false }
 
 export function describeWelfareFacts(values: WelfareFacts) {
   return fields.flatMap(([name, label, options]) => {
@@ -29,10 +29,15 @@ export function describeWelfareFacts(values: WelfareFacts) {
   });
 }
 
-export function WelfareConditionFields({ values, onChange, databaseFields = [] }: { values: WelfareFacts; onChange: (values: WelfareFacts) => void; databaseFields?: Key[] }) {
+export function WelfareConditionFields({ values, onChange, databaseFields = [], demoFields = [] }: {
+  values: WelfareFacts;
+  onChange: (values: WelfareFacts) => void;
+  databaseFields?: Key[];
+  demoFields?: Key[];
+}) {
   const id = useId();
   return <div className="employee-work-fields">{fields.map(([name, label, options]) => <label key={name} htmlFor={id + name}>
-    <span>{label}{databaseFields.includes(name) && ' · 직원 DB'}</span>
+    <span>{label}{databaseFields.includes(name) ? ' · 직원 DB' : demoFields.includes(name) ? ' · 시연 자료' : ''}</span>
     <select id={id + name} disabled={databaseFields.includes(name)} value={values[name] === null || values[name] === undefined ? '' : String(values[name])}
       onChange={event => {
         const value = event.target.value;
@@ -68,7 +73,8 @@ function WelfareInputs({ account, disabled, onSaved }: { account: string; disabl
       <p>{query.data?.source === 'LOCAL_EMPLOYEE_DB' ? '직원 시연 DB에서 불러온 항목을 표시했습니다. 추가 조건을 입력하면 추천에 반영됩니다.' : '추천에 필요한 조건을 입력해 주세요.'}</p>
       {query.isError && <p role="alert">{query.error.message}</p>}
       <fieldset disabled={disabled || query.isPending || query.isError || mutation.isPending}>
-        <WelfareConditionFields values={values} onChange={setEditing} databaseFields={query.data?.database_fields} />
+        <WelfareConditionFields values={values} onChange={setEditing}
+          databaseFields={query.data?.database_fields} demoFields={query.data?.demo_fields} />
         <label><input type="checkbox" checked={agreed} onChange={event => setConsent(event.target.checked)} /> 입력한 조건을 로컬 본인 영역에 저장하고 추천에 사용하는 데 동의합니다.</label>
         <p>동의를 해제해 저장하면 기존 복지 조건을 비웁니다. 이름·주민번호·계좌·진단 내용은 수집하지 않습니다.</p>
         <button type="submit" className="employee-work-button">{mutation.isPending ? '저장 중…' : '조건 저장·추천 갱신'}</button>

@@ -71,13 +71,16 @@
     </section>
     <div class="grid">
       <section>
-        <h2>복지 검토 요청</h2>
-        <p>시연용 제도명과 사유를 입력해 주세요.</p>
-        <form id="welfare">
-          <label>제도명<input name="program" required maxlength="80"></label>
-          <label>시연 신청 사유<input name="reason" required maxlength="300"></label>
-          <button>입력 내용 확인</button>
-        </form>
+        <h2>내 복지 추천</h2>
+        <div id="welfare-result" aria-live="polite"></div>
+        <details id="welfare-application">
+          <summary>복지 검토 요청 작성</summary>
+          <form id="welfare">
+            <label>제도명<input name="program" required maxlength="80"></label>
+            <label>시연 신청 사유<input name="reason" required maxlength="300"></label>
+            <button>입력 내용 확인</button>
+          </form>
+        </details>
         <ul id="requests"></ul>
       </section>
       <section>

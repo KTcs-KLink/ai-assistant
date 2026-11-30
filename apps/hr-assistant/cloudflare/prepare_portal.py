@@ -11,7 +11,7 @@ from prepare_local import APP, HERE, insert, read_json, seed
 
 sys.path.insert(0, str(APP))
 from scripts.prepare_hr_payroll_demo import fixture
-from server import calculation_data, hr_work_catalog, hr_work_store
+from server import calculation_data, hr_welfare, hr_work_catalog, hr_work_store
 from server.hr_report_profiles import PROFILES, REQUIRED_DETAILS
 
 
@@ -153,6 +153,7 @@ def prepare(snapshot):
     if any(row["is_synthetic"] is not True for rows in payroll.values() for row in rows):
         raise ValueError("Cloud records must use the project synthetic fixture")
     accounts = {}
+    welfare_seeds = []
     with (directory / "portal.sql").open("w", encoding="utf-8", newline="\n") as output:
         output.write((HERE / "portal_schema.sql").read_text(encoding="utf-8") + "\n")
         for username, scenario in (("hr.a", "complete"), ("hr.b", "missing_night")):
@@ -163,6 +164,12 @@ def prepare(snapshot):
                                      records["profile"]["department"], employee_id)))
             for kind, content in views(records, payroll, employee_id, username == "hr.a").items():
                 output.write(seed(insert("team_personal_views", username, kind, tidy_json(content))))
+            employee = next(row for row in payroll["employees"] if row["employee_id"] == employee_id)
+            facts = {"active": employee["active"], **hr_welfare.demo_facts(scenario)}
+            statement = seed(insert("team_personal_views", username, "welfare_facts", tidy_json(facts)))
+            output.write(statement)
+            welfare_seeds.append(statement)
+    (directory / "welfare.sql").write_text("".join(welfare_seeds), encoding="utf-8", newline="\n")
     write_ledger_fixture(directory, payroll, accounts)
     return {"forms": len(data["forms"]), "reports": len(data["reports"]),
             "domains": len(data["domains"]), "profile_accounts": 2}

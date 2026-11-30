@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  ArrowRight, BookOpen, Building2, ChevronRight, CircleCheck,
+  ArrowRight, Building2, ChevronRight, CircleCheck,
   CircleHelp, CircleMinus, Gift, GraduationCap, Grid2X2, HeartPulse,
   Home, Settings2, Shirt, Users, Utensils, Wallet, type LucideIcon,
 } from 'lucide-react';
@@ -69,7 +69,7 @@ function conditionSummary(card: HrBenefit) {
   const status = statusOf(card);
   const state = status === 'self_report_matches' ? 'pass' : status === 'difference' ? 'fail' : 'unknown';
   const labels = card.checks.filter(check => check.id !== 'company' && check.state === state).map(check => check.label);
-  if (!labels.length) return '원문에서 조건을 확인하세요.';
+  if (!labels.length) return '세부 조건을 확인하세요.';
   const visible = labels.slice(0, 2).join(' · ');
   return labels.length > 2 ? `${visible} 외 ${labels.length - 2}개` : visible;
 }
@@ -78,7 +78,7 @@ async function loadCatalog(facts?: WelfareFacts, signal?: AbortSignal) {
   const data = await request<WelfareCatalog>(HR + '/catalog', facts ? 'POST' : 'GET', facts, signal);
   if (data.company !== 'KEPCO' || data.data_source !== 'KEPCO_ORIGINAL' || data.synthetic !== false
     || !Array.isArray(data.groups) || !data.groups.length || !Array.isArray(data.cards)) {
-    throw new Error('한전 복지 조문 데이터의 연결을 확인해 주세요.');
+    throw new Error('복지 제도와 근거를 불러오지 못했습니다.');
   }
   return data;
 }
@@ -218,9 +218,8 @@ function WelfareDashboard({ mode, account, busy }: { mode: Mode; account?: strin
   return <div className="hr-welfare welfare-dashboard">
     <header className="welfare-hero">
       <div>
-        <p className="welfare-data-label"><BookOpen size={15} aria-hidden="true" />한전 원문 기준</p>
         <h1>내 복지 대시보드</h1>
-        <p>내 상황에 맞는 복지를 찾고, 원문과 신청 준비 항목을 확인하세요.</p>
+        <p>내 조건에 맞는 복지와 신청에 필요한 항목을 확인하세요.</p>
       </div>
       {mode === 'reference' && <button className="welfare-button welfare-primary" type="button"
         onClick={() => setEditing(true)} disabled={!data}>
@@ -230,7 +229,7 @@ function WelfareDashboard({ mode, account, busy }: { mode: Mode; account?: strin
         내 조건 입력 로그인<ArrowRight size={16} aria-hidden="true" />
       </Link>}
     </header>
-    {catalog.isPending && <p className="welfare-notice" role="status">한전 복지 조문을 불러오는 중이에요.</p>}
+    {catalog.isPending && <p className="welfare-notice" role="status">복지 제도를 불러오는 중입니다.</p>}
     {catalog.isError && !data && <div className="welfare-notice" role="alert">
       {catalog.error.message}
       <button className="welfare-text-button" type="button" onClick={() => void catalog.refetch()}>다시 조회</button>
@@ -238,8 +237,7 @@ function WelfareDashboard({ mode, account, busy }: { mode: Mode; account?: strin
     {data && <>
       <p className="welfare-coverage">
         <strong>{data.groups.length}개 분야 · {data.cards.length}개 제도 및 안내</strong>
-        {data.profile_source === 'LOCAL_EMPLOYEE_DB' && <span>{account} 직원 시연 DB 기준</span>}
-        <span>KTcs 적용 여부와 실제 접수 경로는 확인이 필요합니다.</span>
+        {data.profile_source === 'LOCAL_EMPLOYEE_DB' && <span>본인 시연 기록 반영</span>}
       </p>
       <div className="welfare-metrics" role="group" aria-label="추천 결과 필터">
         {summaries.map(({ key, label, icon: Icon }) => <button className="welfare-metric" data-status={key} key={key}
@@ -251,7 +249,7 @@ function WelfareDashboard({ mode, account, busy }: { mode: Mode; account?: strin
       <div className="welfare-layout">
         <section className="welfare-results" aria-label="복지 추천 결과">
           <header className="welfare-results-heading">
-            <h2>{comparison ? '내 조건 기준 추천' : '복지 분야'}</h2>
+            <h2>{compared ? '내 복지 추천' : '복지 분야'}</h2>
             <p role="status">{filter === 'all' ? `${counts.all}개 제도` : `${section} ${counts[filter]}개`}</p>
           </header>
           {visibleGroups.length ? <div className="welfare-card-grid">

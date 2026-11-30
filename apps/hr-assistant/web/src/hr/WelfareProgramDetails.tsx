@@ -15,7 +15,7 @@ function ReferenceDraft({ card, program }: { card: HrBenefit; program: WelfarePr
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const sections = [
-      title, '한전 원문 기준 준비용', '신청·문의 내용', String(form.get('request') ?? ''),
+      title, '신청·문의 내용', String(form.get('request') ?? ''),
       '확인한 증빙과 남은 항목', String(form.get('evidence') ?? ''),
       '근거', ...(card.sources ?? [card.source]).map(source => source.section),
     ];
@@ -55,19 +55,20 @@ export function WelfareProgramDetails({ card, program, personal, referenceOnly }
 }) {
   const companyCheck = card.checks.find(check => check.id === 'company');
   return <div className="welfare-detail">
-    <section aria-label="내 조건과 원문 비교">
-      <h3>내 조건과 원문 비교</h3>
+    <section aria-label="내 조건 확인">
+      <h3>내 조건 확인</h3>
       <dl className="welfare-checks">
         {card.checks.filter(check => check.id !== 'company').map(check => <ConditionRow key={check.id} check={check} />)}
       </dl>
-      {companyCheck && <dl className="welfare-checks welfare-scope-check"><ConditionRow check={companyCheck} /></dl>}
     </section>
     {card.exceptions.length > 0 && <details className="welfare-disclosure">
       <summary>신청 전에 확인할 항목</summary>
       <ul>{card.exceptions.map(item => <li key={item}>{item}</li>)}</ul>
     </details>}
-    <section className="welfare-sources" aria-label="한전 원문">
-      <h3><BookOpen size={17} aria-hidden="true" />한전 원문</h3>
+    <section className="welfare-sources" aria-label="근거 및 출처">
+      <h3><BookOpen size={17} aria-hidden="true" />근거 및 출처</h3>
+      <p>회사 적용 여부와 접수 방법은 담당 부서에서 확인해 주세요.</p>
+      {companyCheck && <dl className="welfare-checks welfare-scope-check"><ConditionRow check={companyCheck} /></dl>}
       {(card.sources ?? [card.source]).map(source => {
         const path = workSource(source.path ?? null);
         return <details className="welfare-disclosure" key={source.id}>

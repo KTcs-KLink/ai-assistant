@@ -5,6 +5,7 @@ import { isMailQuestion, mailSuggestion } from "./mail_portal.mjs";
 import { isPublicLawRequest, publicRuleAnswer } from "./public_labor_rules.mjs";
 import { kepcoPublisherReference } from "./kepco_publisher.mjs";
 import { publishJob } from "./recruitment.mjs";
+import { isWelfareQuestion, welfareRecommendations } from "./welfare.mjs";
 import {
   LedgerCheck, commitLedgerApproval, effectSummary, evidenceFor, ledgerDate, ledgerQuote, ledgerTemplate, ledgerView, planLedger,
 } from "./time_ledger.mjs";
@@ -244,6 +245,7 @@ async function assistant(request, env, current, forward, profile, json, problem,
       original_url: source.original_url,
     })) });
   }
+  if (isWelfareQuestion(text)) return json(await welfareRecommendations(env, current.username, text));
   const key = chooseForm(forward, text);
   if (key) {
     const spec = workTemplate(forward, key);
@@ -381,6 +383,9 @@ async function itemDownload(request, env, current, forward, id, problem) {
 
 export async function portalApi(request, env, current, now, path, json, problem, findCorporateSources) {
   const route = path.startsWith(BASE) ? path.slice(BASE.length) : "";
+  if (route === "welfare-recommendations" && request.method === "GET") {
+    return json(await welfareRecommendations(env, current.username));
+  }
   if (!["catalog", "assistant", "documents", "work-items", "review-queue", "recruitment/publish"].includes(route) && !route.startsWith("work-items/")) return null;
   const method = request.method;
   const forward = await catalog(request, env);
