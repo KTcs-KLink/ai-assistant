@@ -28,6 +28,35 @@
   </section>
   <div id="portal" hidden>
     <p id="role"></p>
+    <section id="work-desk">
+      <h2>인사 업무 채팅</h2>
+      <div class="desk-columns">
+        <div>
+          <form id="desk-form">
+            <label>메모 또는 인사 업무 입력<textarea id="desk-text" rows="6" maxlength="6000" placeholder="회의 메모를 붙여넣거나 필요한 인사 업무를 입력하세요."></textarea></label>
+            <div id="image-drop" class="droparea">
+              <label>사진 첨부<input id="desk-picture" type="file" accept="image/png,image/jpeg,image/bmp,.png,.jpg,.jpeg,.bmp"></label>
+              <span id="desk-file" role="status">여기에 사진을 끌어다 놓을 수도 있습니다.</span>
+              <button id="desk-remove-file" type="button" hidden>첨부 취소</button>
+            </div>
+            <div class="action-line">
+              <button id="desk-send">보내기</button>
+              <label>양식 선택<select id="desk-templates"><option value="">업무 양식</option></select></label>
+            </div>
+          </form>
+          <details id="desk-ocr" hidden><summary>읽은 이미지 내용</summary><pre id="desk-ocr-text"></pre></details>
+        </div>
+        <div id="desk-result" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="document-work">
+      <h2>내 문서 신청</h2>
+      <div id="document-items"></div>
+    </section>
+    <section id="document-review" hidden>
+      <h2>인사 문서 검토</h2>
+      <div id="review-items"></div>
+    </section>
     <div class="grid">
       <section>
         <h2>복지 검토 요청</h2>

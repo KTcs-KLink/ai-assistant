@@ -24,9 +24,22 @@ python cloudflare/export_vectors.py <bundle.zip> <8890-source-workspace> <snapsh
 
 ## 클라우드 팀 시연판
 
-prepare_team_demo.py는 등록된 Workers 하위 도메인과 시연 전용 D1 ID를 받아 클라우드 설정을 생성합니다. seed.sql은 가상 입사자, 시연 계정 해시와 게시처 링크로 구성됩니다. AUTH_PEPPER는 Worker 비밀값으로 등록합니다. 화면과 업무 API는 D1과 Workers 정적 파일 바인딩으로 동작합니다.
+prepare_team_demo.py는 등록된 Workers 하위 도메인과 시연 전용 D1 ID를 받아 클라우드 설정을 생성합니다. seed.sql에는 시연 계정 해시, 가상 인사 정보, 문서 검토용 테이블과 게시처 링크를 넣습니다. AUTH_PEPPER는 Worker 비밀값으로 등록합니다. 화면과 업무 API는 D1과 Workers 정적 파일 바인딩으로 동작합니다.
+
+앱 의존성이 설치된 Python으로 아래 명령을 실행합니다.
+
+```powershell
+npm install --ignore-scripts --no-audit --no-fund --prefix cloudflare/.local/ocr-deps-6 --save-exact tesseract.js@6.0.1 tesseract.js-core@6.0.0 @tesseract.js-data/eng@1.0.0
+python cloudflare/prepare_team_demo.py <workers-subdomain> <d1-database-id>
+```
+
+운영 중인 팀판에는 해당 스냅샷의 설정과 계정을 사용합니다. prepare_portal.py로 생성한 portal.sql을 적용하고, public 파일을 assets에 복사한 뒤 prepare_ocr.py로 OCR 파일을 준비합니다. 같은 스냅샷의 설정으로 Worker를 배포합니다.
 
 - 일반 사용자와 인사담당자 권한으로 복지 검토 요청·승인, 공개 법령 기반 수당 참고계산, 원본 게시처 연결 및 입사 안내 메일 미리보기를 제공합니다.
+- 채팅에서 회의 메모를 주간회의 보고서, 회의록 또는 회의 결과보고서로 정리하고 Word로 내려받습니다. 사진은 보내기 전까지 대기하며, 보내면 브라우저가 한글과 영어를 읽습니다. 제목·회의일 등 필수 입력은 다운로드 전에 확인합니다.
+- 8890에 정의된 업무 양식과 시연 인사 정보를 사용합니다. 접수한 문서는 시연 검토를 거치며, 승인된 증명서는 시연용 PDF로 내려받습니다. 검토 상태는 팀판 문서에 기록합니다.
+- 인사담당자는 채팅에서 첫 출근 안내 대상자를 선택해 등록된 정보를 확인할 수 있습니다. 안내 정보를 입력하면 비어 있는 시간·장소·준비 서류 항목만 입력받습니다.
 - prepare_publisher_pages.py는 먼저 대조한 보관본과 게시처 PDF의 일치 페이지를 링크로 등록합니다. 내려받은 파일 자체가 동일했던 원본과 구분하여 표시합니다.
 - verify_team_demo.py는 실제 HTTPS 주소에서 권한, 시연 승인 이후 신청인 상태, 수당 결과, 게시기관 다운로드, 가상 입사자 미리보기를 확인합니다.
+- `python cloudflare/verify_portal.py <snapshot> <origin>`은 두 역할의 보고서 및 양식 Word, 계정 정보 주입, 시연 기록 조회, 승인과 증명서 PDF를 검증합니다. 테스트용 가상 신청 두 건의 번호를 결과에 기록합니다.
 - 한전 근거와 8890 보관 양식 원본은 로컬 Workers 검증판에서 확인합니다. 외부 배치에는 제공처의 허용 범위와 클라우드 검색·업무 API에 대한 추가 검증이 필요합니다.

@@ -1,4 +1,5 @@
 import { teamDemo } from "./team_demo.mjs";
+import { portalApi } from "./portal_api.mjs";
 
 const SESSION = "/api/benefits/session";
 const HR = "/api/benefits/hr";
@@ -245,6 +246,7 @@ async function handle(request, env) {
     }
     if (cloudDemo) {
       return await teamDemo(request, env, current, now, path, json, problem) ??
+        await portalApi(request, env, current, now, path, json, problem) ??
         problem(501, "이 업무는 Workers 팀 시연판에 아직 이관되지 않았어요.");
     }
     if (method === "GET" && path.startsWith(HR + "/work/public-forms/")) {

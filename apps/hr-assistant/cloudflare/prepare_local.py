@@ -71,6 +71,10 @@ def insert(table, *values):
     return f"INSERT INTO {table} VALUES ({', '.join(map(quote, values))});\n"
 
 
+def seed(statement):
+    return statement.replace("INSERT INTO ", "INSERT OR IGNORE INTO ", 1)
+
+
 def stage_forms(archive, pin, build, output):
     catalog = read_json(APP / "server/data/public_forms/catalog.json")["files"]
     for key, row in catalog.items():

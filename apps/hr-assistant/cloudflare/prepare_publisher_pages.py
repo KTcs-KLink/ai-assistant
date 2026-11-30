@@ -5,8 +5,7 @@ import ast
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
-from prepare_local import APP, HERE, insert, publisher_keys, read_json
-from prepare_team_demo import seed
+from prepare_local import APP, HERE, insert, publisher_keys, read_json, seed
 
 
 def publisher_pages(audit):

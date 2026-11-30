@@ -2,7 +2,7 @@ const TEAM = "/api/team-demo";
 const FORM = "/api/benefits/hr/work/public-forms/";
 const LAW = "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1025590459";
 
-async function readInput(request) {
+export async function readInput(request, limit = 4096) {
   if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json" || !request.body) return null;
   const reader = request.body.getReader();
   let size = 0;
@@ -13,7 +13,7 @@ async function readInput(request) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > 4096) {
+      if (size > limit) {
         await reader.cancel();
         return null;
       }

@@ -11,11 +11,9 @@ import tempfile
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from prepare_local import APP, HERE, insert, publisher_keys, read_json
-
-
-def seed(statement):
-    return statement.replace("INSERT INTO ", "INSERT OR IGNORE INTO ", 1)
+from prepare_local import APP, HERE, insert, publisher_keys, read_json, seed
+from prepare_ocr import stage_ocr
+from prepare_portal import prepare as prepare_portal
 
 
 def linked_forms(output):
@@ -46,7 +44,7 @@ def onboarding(output):
                                  "[K:LINK 시연] 첫 출근 안내", body)))
 
 
-def build(subdomain, database_id):
+def build(subdomain, database_id, ocr_dependencies):
     if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", subdomain):
         raise ValueError("Use the registered Workers account subdomain")
     database_id = str(UUID(database_id))
@@ -78,6 +76,10 @@ def build(subdomain, database_id):
         "observability": {"enabled": False},
     }
     (snapshot / "wrangler.json").write_text(json.dumps(configuration, indent=2), encoding="utf-8")
+    prepare_portal(snapshot)
+    with (snapshot / "seed.sql").open("a", encoding="utf-8", newline="\n") as output:
+        output.write((snapshot / "portal.sql").read_text(encoding="utf-8"))
+    stage_ocr(ocr_dependencies, snapshot)
     guide = [f"K:LINK Workers 팀 시연\nhttps://{host}/", ""]
     for account in accounts:
         label = "인사담당자" if account["role"] == "hr_staff" else "일반 사용자"
@@ -90,5 +92,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("subdomain")
     parser.add_argument("database_id")
+    parser.add_argument("--ocr-dependencies", type=Path, default=HERE / ".local/ocr-deps-6")
     args = parser.parse_args()
-    print(json.dumps(build(args.subdomain, args.database_id)))
+    print(json.dumps(build(args.subdomain, args.database_id, args.ocr_dependencies)))

@@ -1,3 +1,5 @@
+import { switchDesk } from "./work-desk.js";
+
 const TEAM = "/api/team-demo";
 const SESSION = "/api/benefits/session";
 const el = (id) => document.getElementById(id);
@@ -89,9 +91,12 @@ async function portal() {
   el("logout").hidden = !signedIn;
   el("portal").hidden = !signedIn;
   el("onboarding").hidden = role !== "hr_staff";
+  const desk = switchDesk(role);
   if (signedIn) {
     el("role").textContent = session.name;
-    await Promise.all([requests(), forms(), role === "hr_staff" ? onboarding() : Promise.resolve()]);
+    await Promise.all([desk, requests(), forms(), role === "hr_staff" ? onboarding() : Promise.resolve()]);
+  } else {
+    await desk;
   }
 }
 

@@ -13,8 +13,9 @@ section { background: #fff; border: 1px solid #ccd6df; border-radius: 12px; padd
 form, label { display: grid; gap: .5rem; }
 form { gap: .75rem; }
 form button { justify-self: start; }
-input, select, button { font: inherit; border-radius: 7px; }
-input, select { box-sizing: border-box; min-width: 0; width: 100%; border: 1px solid #8498ab; padding: .5rem .65rem; background: #fff; color: inherit; }
+input, select, textarea, button { font: inherit; border-radius: 7px; }
+input, select, textarea { box-sizing: border-box; min-width: 0; width: 100%; border: 1px solid #8498ab; padding: .5rem .65rem; background: #fff; color: inherit; }
+textarea { resize: vertical; }
 .check { grid-auto-flow: column; grid-template-columns: auto 1fr; justify-content: start; align-items: center; }
 .check input { width: auto; }
 button { padding: .55rem .85rem; border: 0; background: #174f78; color: #fff; cursor: pointer; }
@@ -26,3 +27,24 @@ li button { margin-inline-start: .4rem; padding: .15rem .5rem; }
 pre { white-space: pre-wrap; word-break: break-word; font: inherit; background: #f4f7fa; padding: .65rem; }
 details { border-bottom: 1px solid #dbe4ec; padding: .55rem 0; }
 output { display: block; font-weight: 600; margin: .55rem 0; }
+#work-desk, #document-work, #document-review { margin: 1rem 0; }
+.desk-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.droparea { border: 1px dashed #8498ab; padding: .75rem; display: grid; gap: .4rem; }
+.droparea.dragging { background: #eaf4ff; border-color: #174f78; }
+.action-line { display: flex; flex-wrap: wrap; gap: .55rem; align-items: end; }
+.action-line label { min-width: min(210px, 100%); flex: 1; }
+.desk-fields { display: grid; gap: .65rem; max-height: 30rem; overflow: auto; padding: .25rem; }
+.desk-fields label span { font-weight: 600; }
+.desk-items { display: grid; gap: .45rem; }
+.desk-items details { padding: .6rem; border: 1px solid #dbe4ec; border-radius: 7px; }
+.desk-items dl { display: grid; grid-template-columns: minmax(6rem, .4fr) 1fr; gap: .25rem .6rem; }
+.desk-items dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.desk-table { overflow: auto; max-height: 29rem; }
+.desk-table table { border-collapse: collapse; width: 100%; font-size: .905rem; }
+.desk-table th, .desk-table td { border: 1px solid #ccd6df; padding: .4rem .55rem; text-align: left; }
+.desk-table th { background: #eef2f6; }
+.desk-note { color: #8a430e; }
+button:disabled { opacity: .64; cursor: wait; }
+@media (max-width: 720px) {
+  .desk-columns { grid-template-columns: 1fr; }
+}
