@@ -239,7 +239,8 @@ def view(row, conn, fields=False):
         local_review = not hr_data_policy.reference_only()
         result.update(title=form_title(json.loads(row['fields']).get('program')),
                       approval_line=list(template.reviewers) if local_review else [], synthetic=local_review,
-                      data_source='KEPCO_ORIGINAL', local_review_enabled=local_review, actual_submission_enabled=False)
+                      data_source='TEAM_DEMO' if hr_data_policy.team_public_demo() else 'KEPCO_ORIGINAL',
+                      local_review_enabled=local_review, actual_submission_enabled=False)
     if row['template'] == 'leave_request' and json.loads(row['fields']).get('leave_kind') == '연차':
         result['leave_execution_available'] = True
     if row['template'] in {'leave_of_absence','return_to_work'}:
@@ -506,6 +507,8 @@ def make_draft(template, values=None):
     fields=spec.fields
     if template=='leave_request' and values.get('leave_kind')=='연차':
         fields=[field for field in fields if field.key not in {'leave_basis','evidence'}]
+    if template=='benefit_request' and hr_data_policy.team_public_demo():
+        fields=[field for field in fields if field.key!='evidence']
     sections = section_labels('chat', template)
     if sections:
         active = {field.key: field for field in fields}

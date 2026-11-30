@@ -26,6 +26,10 @@ def reference_only():
     return os.getenv('KLINK_HR_DATA_MODE') != EMPLOYEE_MODE or bool(os.getenv('KLINK_SHARE_ORIGIN'))
 
 
+def team_public_demo():
+    return not reference_only() and os.getenv('KLINK_UNIFIED_PROFILE') == 'team-online-public-sources'
+
+
 def personal_login_accounts():
     if reference_only():
         return ()

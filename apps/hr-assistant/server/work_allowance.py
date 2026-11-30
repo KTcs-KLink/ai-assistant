@@ -2,27 +2,68 @@
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from hashlib import sha256
+import json
 from typing import Literal
 
 from pydantic import Field, model_validator
 
 try:
     from .leave_calculator import Strict, ReviewNeeded, rounded_won, policy
-    from . import calculation_rules
+    from . import calculation_rules, hr_data_policy
 except ImportError:
     from leave_calculator import Strict, ReviewNeeded, rounded_won, policy
-    import calculation_rules
+    import calculation_rules, hr_data_policy
 
 VERSION = "kepco-work-allowance-reference-20261109-v1"
+STATUTE_MODE = 'PUBLIC_STATUTE_DEMO'
+STATUTE_VERSION = '근로기준법 2026-10-08 시행본'
+STATUTE_SOURCES = {
+    'standard_hours': ('제50조 근로시간', '일반 근로시간은 1주 40시간, 1일 8시간입니다.', 50),
+    'weekly_limit': ('제53조 연장 근로의 제한', '합의에 따라 일반적으로 1주 12시간을 한도로 연장할 수 있습니다.', 53),
+    'allowance_table': ('제56조 연장·야간 및 휴일 근로', '연장과 휴일 8시간 이내에는 50% 이상, 휴일 8시간 초과에는 100% 이상을 가산합니다.', 56),
+    'night_window': ('제56조 제3항 야간근로', '오후 10시부터 오전 6시 사이의 근로에는 50% 이상을 가산합니다.', 56),
+}
+STATUTE_PARAMETERS = dict(standard_day_hours=8, standard_week_hours=40, weekly_extra_hours=12,
+    holiday_boundary_hours=8, overtime_rate='3/2', holiday_over_rate='2', night_rate='1/2',
+    night_start_hour=22, night_end_hour=6, hourly_divisor=209, rounding_unit=1)
+
+
+def work_policy():
+    if not hr_data_policy.team_public_demo():
+        return policy()
+    revision = sha256(json.dumps([STATUTE_VERSION, STATUTE_PARAMETERS, STATUTE_SOURCES],
+                                sort_keys=True).encode()).hexdigest()
+    return dict(source_mode=STATUTE_MODE, version=STATUTE_VERSION, revision=revision,
+                parameters=STATUTE_PARAMETERS)
+
+
+def statute_catalog(verified):
+    parameters = []
+    for key, (label, unit, source_ids) in calculation_rules.PARAMETERS.items():
+        if key not in verified['parameters']:
+            continue
+        value = verified['parameters'][key]
+        parameters.append(dict(key=key,label=label,value=float(Fraction(value)) if key.endswith('_rate') else value,
+                               unit=unit,source_ids=[sid for sid in source_ids if sid in STATUTE_SOURCES and key != 'hourly_divisor']))
+    sources = [dict(id=key,title='근로기준법',section=title,summary=summary,
+                    source_url=f'https://www.law.go.kr/법령/근로기준법/제{article}조')
+               for key, (title,summary,article) in STATUTE_SOURCES.items()]
+    return dict(version=verified['version'],revision=verified['revision'],source_mode=STATUTE_MODE,
+                status='VERIFIED',parameters=parameters,sources=sources,company='대한민국 법령',ktcs_applicable=False,
+                independent_human_approval=False,policy_currency='PUBLIC_STATUTE_SNAPSHOT',llm_calls=0)
 
 
 def rules(verified=None, *, supplied_hourly=False):
-    try:verified=verified or calculation_rules.load()
-    except calculation_rules.RulesUnavailable:return calculation_rules.unavailable_catalog()
+    try:verified=verified or work_policy()
+    except ReviewNeeded:return calculation_rules.unavailable_catalog()
     p=verified['parameters']
     base = '입력한 통상시급' if supplied_hourly else f"월 통상임금 ÷ {p['hourly_divisor']}"
-    return dict(**calculation_rules.catalog('work',verified),input_storage="NONE",
-        notice="보존 청크와 원본 표를 대조해 읽은 한국전력 공개 규정의 참고 계산입니다. 실제 지급 대상이나 지급액의 확정이 아닙니다.",
+    statute = verified.get('source_mode') == STATUTE_MODE
+    catalogue = statute_catalog(verified) if statute else calculation_rules.catalog('work',verified)
+    notice = ('근로기준법 공개 조문에 따른 팀 시연 참고 계산입니다. 월 통상임금은 주 40시간·유급주휴 8시간 가정으로 209시간 환산하며, 표시 금액은 1원 단위로 반올림합니다.'
+              if statute else '보존 청크와 원본 표를 대조해 읽은 한국전력 공개 규정의 참고 계산입니다. 실제 지급 대상이나 지급액의 확정이 아닙니다.')
+    return dict(**catalogue,input_storage="NONE",notice=notice,
         scope="1일 8시간·주 40시간 월급제, 현금 수당 별도 지급 가정, 확인된 정산 근무일별 인정시간",
         formulae=dict(overtime=f"{base} × {float(Fraction(p['overtime_rate'])):g} × 인정 연장시간",
             holiday=f"{base} × (근무일별 휴일 {p['holiday_boundary_hours']}시간 이내 × {float(Fraction(p['overtime_rate'])):g} + 초과분 × {float(Fraction(p['holiday_over_rate'])):g})",
@@ -45,7 +86,7 @@ class WorkDay(Strict):
             raise ValueError("연장·야간 인정시간 각각은 실근무시간을 초과할 수 없습니다. 겹치는 야간시간은 별도 가산하므로 두 시간의 합으로 검사하지 않습니다.")
         if self.day_type == "holiday" and self.overtime_minutes:
             raise ValueError("휴일근무는 실근무시간에서 8시간 초과분을 자동 구분합니다. 연장시간을 중복 입력하지 마세요.")
-        if self.day_type=='workday' and self.overtime_minutes<max(0,self.actual_minutes-policy()['parameters']['standard_day_hours']*60):
+        if self.day_type=='workday' and self.overtime_minutes<max(0,self.actual_minutes-work_policy()['parameters']['standard_day_hours']*60):
             raise ValueError("통상 근무일의 1일 8시간 초과분보다 인정 연장시간이 적습니다. 근무일과 시간 분류를 확인해 주세요.")
         return self
 
@@ -106,7 +147,8 @@ def overtime_reference_krw(wage, overtime_minutes, verified):
 
 
 def calculate(data: WorkInput):
-    verified=policy();p=verified['parameters'];boundary=p['holiday_boundary_hours']*60
+    verified=work_policy();p=verified['parameters'];boundary=p['holiday_boundary_hours']*60
+    statute = verified.get('source_mode') == STATUTE_MODE
     if not data.standard_cash_scope_confirmed:
         raise ReviewNeeded("1일 8시간·주 40시간 월급제의 현금 수당 별도 지급 가정인지 확인해 주세요. 단시간·시급제·수당 포함 임금은 별도 확인이 필요합니다.")
     if not data.ordinary_wage_confirmed:
@@ -146,7 +188,9 @@ def calculate(data: WorkInput):
         "월급에 포함된 정상근로·유급휴일 임금을 다시 더하지 않은 세전 추가수당 산식입니다. 고정수당·이미 지급된 금액·개별 운영 한도는 반영하지 않았습니다.",
         "주간 합계는 입력한 내역만을 대상으로 합니다. 전체 근태의 적법성·지급 가능 여부를 인증하지 않습니다.",
         "자정·휴일 경계를 넘는 근무는 회사에서 확인한 정산 근무일과 시간 분류를 입력해야 합니다. 달력 날짜나 일요일 여부로 추정하지 않습니다."]
-    if rounding_review:
+    if statute:
+        warnings.append('시연에서는 1원 단위로 반올림합니다. 실제 회사의 환산·반올림 기준과 지급액은 담당자에게 확인해 주세요.')
+    elif rounding_review:
         warnings.append("원문에 수당 항목 사이의 반올림 순서가 명확하지 않습니다. 두 가정의 결과가 달라 실제 급여 정산 순서를 확인해야 합니다. 두 값이 실제 지급액의 상·하한이라는 뜻은 아닙니다.")
     else:
         warnings.append("표시한 두 반올림 가정의 결과가 같습니다. 회사의 실제 정산 절차와 지급액을 확정한 것은 아닙니다.")

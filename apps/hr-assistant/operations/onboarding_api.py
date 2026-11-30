@@ -478,7 +478,7 @@ def staff_chat_roster(payload: StaffRosterQuery, scope: OnboardingAccess = Depen
     fields = (*onboarding.HIRE_FIELDS, "recipient", *onboarding.FIRST_DAY_FIELDS)
     entries = [{field: item[field] for field in fields} for item in pending]
     try:
-        welfare_reference = onboarding_welfare.reference_text()
+        welfare_reference = onboarding_welfare.for_delivery(settings.mode)
         drafts = onboarding.preview_welcome(entries, employee_owner=scope.actor, welfare_reference=welfare_reference)
     except HTTPException as exc:
         return {**result, "mail_error": str(exc.detail)}
@@ -506,7 +506,7 @@ def confirm_staff_chat_welcome(payload: StaffWelcomeConfirmation,
                                scope: OnboardingAccess = Depends(require_access)):
     settings = scope.settings
     entries = [entry.model_dump(mode="json") for entry in payload.entries]
-    welfare_reference = onboarding_welfare.reference_text()
+    welfare_reference = onboarding_welfare.for_delivery(settings.mode)
     review = _welcome_review(scope.session_id, settings, entries, welfare_reference)
     if not hmac.compare_digest(payload.review, review):
         raise HTTPException(409, "명단·안내 내용 또는 접속 상태가 바뀌었습니다. 입사자 명단을 다시 조회해 주세요.")

@@ -6,11 +6,26 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
+from . import hr_data_policy
+
 
 DATA = Path(__file__).with_name('data') / 'public_forms'
 CATALOG = json.loads((DATA / 'catalog.json').read_text(encoding='utf-8'))
 REVISION = CATALOG['revision']
 FILE_ROUTE = '/api/benefits/hr/work/public-forms/'
+# Publisher downloads matched against the preserved files in this catalogue revision.
+PUBLISHER_DOWNLOAD_REVISION = 'public-forms-20261127-v3'
+PUBLISHER_DOWNLOADS = frozenset({
+    'agri_leave_application', 'alaska_personnel_action', 'appointment_notice',
+    'candidate_application', 'candidate_scoring', 'condolence_application',
+    'dankook_trip_report', 'expense_resolution', 'gist_minutes',
+    'handover', 'incheon_appointment_notice', 'incheon_appointment_register',
+    'income_example', 'insurance_acquisition', 'insurance_loss',
+    'meeting_result', 'overtime_application', 'overtime_confirmation',
+    'personnel_record_card', 'personnel_record_change', 'public_leave_application',
+    'seed_hr_forms', 'tamucc_overtime_pay', 'tax_deduction',
+    'training_application', 'withholding_statement', 'year_end_checklist_2025',
+})
 # Each tuple selects the retained PDF, zero-based page, and optional page half.
 FILLABLE_CHAT_PAGES = {
     'leave_request': ('public_leave_application', 0, None),
@@ -67,8 +82,12 @@ def public_form(workspace, template, values=None):
             retained_key = 'insurance_acquisition' if acquire else 'insurance_loss'
     if workspace == 'chat' and template == 'training_request' and (values or {}).get('program'):
         from .hr_native_forms import training_row
-        if training_row(values['program'], values.get('day')) is None:
-            retained_key = 'training_open_course'
+        try:
+            if training_row(values['program'], values.get('day')) is None:
+                retained_key = 'training_open_course'
+        except HTTPException as error:
+            if not hr_data_policy.team_public_demo() or error.status_code != 503:
+                raise
     if workspace == 'chat' and template == 'tax_check' and (values or {}).get('year') not in (None, '', '2025'):
         retained_key = None
     if workspace == 'chat' and template == 'allowance_request' and (values or {}).get('work_kind') not in (None, '', '연장', '초과'):
@@ -84,10 +103,15 @@ def public_form(workspace, template, values=None):
             return None
     original_link = None
     local = []
+    publisher_downloads = []
     for key in record['files']:
         try:
             public_file(key)
         except HTTPException:
+            if source := publisher_download(key):
+                asset = CATALOG['files'][key]
+                publisher_downloads.append(dict(title=(asset.get('title') or FILE_TITLES[key]) + ' · 게시처에서 내려받기',
+                                                href=source,origin='publisher',sha256=asset['sha256']))
             continue
         asset = CATALOG['files'][key]
         link = dict(title=asset.get('title') or FILE_TITLES[key], href=FILE_ROUTE+key,
@@ -108,6 +132,8 @@ def public_form(workspace, template, values=None):
                             or (workspace == 'library' and template in {'weekly','condolence'})):
         from importlib.util import find_spec
         status = 'fillable_hwp' if find_spec('hwpkit') else 'retained_original'
+    elif publisher_downloads and not original_link:
+        status = 'reference_link'
     elif original or retained_key and not original_link:
         status = 'unavailable'
     elif original_link:
@@ -120,10 +146,14 @@ def public_form(workspace, template, values=None):
         status = 'retained_reference'
     else:
         status = 'reference_link' if record['links'] else 'unavailable'
+    linked_urls = {download['href'] for download in publisher_downloads}
     return {
         'kind': record['kind'], 'title': record['title'], 'note': record['note'],
         'asset_status': status, 'original': original_link,
-        'links': [dict(link, origin='publisher') for link in record['links']] + local,
+        'links': publisher_downloads + [
+            dict(link, origin='publisher') for link in record['links']
+            if link['href'] not in linked_urls
+        ] + local,
     }
 
 
@@ -136,6 +166,12 @@ def section_labels(workspace, template):
         # Supplemental usage fields belong to K:LINK's application, not the retained original.
         labels.update(leave_unit='사용 구분 및 시간', leave_minutes='사용 구분 및 시간')
     return labels
+
+
+def publisher_download(key):
+    if hr_data_policy.team_public_demo() and REVISION == PUBLISHER_DOWNLOAD_REVISION and key in PUBLISHER_DOWNLOADS:
+        return CATALOG['files'][key]['source']
+    return None
 
 
 def public_file(key):

@@ -2,7 +2,17 @@
 
 from fastapi import HTTPException
 
-from server import hr_welfare
+from server import hr_data_policy, hr_welfare
+
+
+def for_delivery(mode: str) -> str:
+    if mode == "preview" and hr_data_policy.team_public_demo():
+        return (
+            "입사 후 확인할 복지\n"
+            "팀 시연에는 복지제도 적용 기준이 연결되어 있지 않습니다. "
+            "이용할 수 있는 제도와 신청 방법은 인사 담당자에게 확인해 주세요."
+        )
+    return reference_text()
 
 
 def reference_text() -> str:

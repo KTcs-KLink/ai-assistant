@@ -312,10 +312,16 @@ def reply(data,today=None,source=None):
     base=dict(kind=data.kind,company='KEPCO',ktcs_applicable=False,human_approved=False,llm_calls=0,input_storage='NONE',
         notice='한전 공개 참고 규정에 따른 세전 참고 계산입니다. KTcs 지급 기준·실제 지급액은 별도 확인이 필요합니다.')
     if CANCEL.fullmatch(last):return dict(**base,status='cancelled',text='계산을 마쳤어요. 다른 질문을 입력해 주세요.',choices=[],summary=[],missing=[])
-    try:verified=calculation_rules.load()
-    except calculation_rules.RulesUnavailable as exc:
+    try:verified=work.work_policy() if data.kind=='work' else calculation_rules.load()
+    except (calculation_rules.RulesUnavailable,work.ReviewNeeded) as exc:
         return dict(**base,status='review_required',text=str(exc),choices=['계산 종료'],summary=[],missing=[])
-    base.update(rules_revision=verified['revision'],rule_basis=calculation_rules.catalog(data.kind,verified))
+    statute = verified.get('source_mode') == work.STATUTE_MODE
+    if statute:
+        basis = work.rules(verified)
+        base.update(company=basis['company'],notice=basis['notice'],rule_basis=basis)
+    else:
+        base['rule_basis']=calculation_rules.catalog(data.kind,verified)
+    base['rules_revision']=verified['revision']
     try:slots=parse(data,today,source)
     except (ValueError,ValidationError):
         # The client keeps earlier accepted inputs and discards this rejected turn.

@@ -272,10 +272,14 @@ def reference_preparation(session,question):
 
 def draft(context):
  from . import hr_employee_work as work,hr_work_catalog as forms
- cards=catalog(context.session,context.question,context.as_of)
  values=work.upper_fields(context.question,forms.FORMS['benefit_request'].fields);named=mentioned_programs(context.question)
  if reason:=re.search(r'(?:신청\s*)?사유\s*(?:[:：=]\s*|[은는]\s*)([^\n,;]+)',context.question):values.setdefault('reason',reason[1].strip())
  if 'program' not in values and len(named)==1:values['program']=named[0]
+ if hr_data_policy.team_public_demo() and context.session.get('personal_identity'):
+  draft = store.make_draft('benefit_request',values)
+  return dict(kind='employee_work',title=draft['title'],text='제도명과 신청 사유를 확인한 뒤 시연 인사담당자에게 검토를 요청할 수 있어요.',
+   draft=draft,tables=[],sources=[],access_scope='SELF',synthetic=True,actual_submission_enabled=False,llm_calls=0)
+ cards=catalog(context.session,context.question,context.as_of)
  if UNSUPPORTED.search(context.question) and not named:
   return reply('복지 근거 확인 필요','요청한 제도와 자격 조건을 허용된 복지 원문에서 확인하지 못했어요. 원문에서 확인된 제도를 선택해 주세요.',sources=links(cards),followups=['내 복지혜택 추천해줘'])
  card=next((c for c in cards if c['title']==values.get('program')),None)
@@ -290,6 +294,8 @@ def draft(context):
   tables=[work.grid('신청에 확인할 원문과 누락값',('제도','필요한 정보·근거'),[(c['title'],' / '.join([*c['missing_information'],*c['exceptions']])) for c in ([card] if card else cards)])],sources=links([card] if card else cards))
 
 def issues(context,values,conn=None):
+ if hr_data_policy.team_public_demo() and context.session.get('personal_identity'):
+  return ['팀 시연 복지 요청에는 제도명과 사유를 입력해 주세요. 회사 증빙 접수는 인사 담당자에게 확인해 주세요.'] if values.get('evidence') else []
  cards=catalog(context.session,as_of=context.as_of,conn=conn)
  card=next((c for c in cards if c['title']==values.get('program')),None)
  if not card:return ['보유 원문에서 확인된 복지 제도를 선택해 주세요.']

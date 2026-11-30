@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from xml.sax.saxutils import escape, quoteattr
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import RedirectResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -247,7 +247,12 @@ async def fill_form(text: Annotated[str,Form(max_length=hr_form_fill.MAX_TEXT)]=
 
 @router.get('/public-forms/{key}')
 def download_public_form(key: str):
-    path, content = hr_public_forms.public_file(key)
+    try:
+        path, content = hr_public_forms.public_file(key)
+    except HTTPException as error:
+        if error.status_code == 503 and (source := hr_public_forms.publisher_download(key)):
+            return RedirectResponse(source,headers={'Cache-Control':'no-store'})
+        raise
     media_type = {
         '.pdf': 'application/pdf', '.hwp': 'application/x-hwp', '.hwpx': 'application/hwp+zip',
         '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

@@ -10,9 +10,10 @@ export function CalculationRuleBasis({basis,referenceOnly=false,title,compact=fa
   const [error,setError]=useState('')
   const [loading,setLoading]=useState(false)
   const sourceList=[...new Map([...additionalSources,...basis.sources].map(item=>[item.id,item])).values()]
+  const publicStatute=basis.source_mode==='PUBLIC_STATUTE_DEMO'
   useEffect(()=>{
     setSource(null);setError('');setLoading(false)
-    if(!selected)return
+    if(publicStatute||!selected)return
     const expected=basis.sources.find(item=>item.id===selected)
     if(!expected)return
     const controller=new AbortController()
@@ -28,7 +29,14 @@ export function CalculationRuleBasis({basis,referenceOnly=false,title,compact=fa
     }).catch(problem=>{if(!controller.signal.aborted)setError(problem instanceof Error?problem.message:'원문을 불러오지 못했어요.')})
       .finally(()=>{if(!controller.signal.aborted)setLoading(false)})
     return ()=>controller.abort()
-  },[selected,basis.revision,basis.sources])
+  },[selected,basis.revision,basis.sources,publicStatute])
+  if(publicStatute) return <details className="chat-rule-basis">
+    <summary>{title??'공개 법령 계산 근거'}</summary>
+    <p>{basis.notice}</p>
+    <ul className="chat-rule-source-list">{basis.sources.filter(item=>item.source_url.startsWith('https://www.law.go.kr/법령/')).map(item=>
+      <li key={item.id}><a href={item.source_url} target="_blank" rel="noreferrer">{item.title} {item.section}</a></li>)}</ul>
+    {children}
+  </details>
   return <details className="chat-rule-basis">
     <summary>{title??(referenceOnly?'연차수당 보상 조건 원문':'청크에서 읽어 적용한 계산 기준')}</summary>
     {compact && !!sourceList.length && <p><strong>규정 원문</strong></p>}

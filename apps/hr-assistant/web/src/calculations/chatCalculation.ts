@@ -3,7 +3,7 @@ import type { CalculationFormValues } from './calculationForm'
 import type { CalculationDataQuery,CalculationDataSource } from './calculationData'
 
 export interface CalculationRuleSource {id:string;title:string;section:string;text:string;text_sha256:string;source_file_sha256:string;origin_type:string;origin_chunk_ids:string[];source_url:string;original_url:string|null;native_layout?:{page:number}|null}
-export interface CalculationRuleBasis {version:string;revision:string;source_mode:'VERIFIED_CHUNKS';status:string;application_note?:string;parameters:{key:string;label:string;value:string|number;unit:string;source_ids:string[]}[];sources:CalculationRuleSource[]}
+export interface CalculationRuleBasis {version:string;revision:string;source_mode:'VERIFIED_CHUNKS'|'PUBLIC_STATUTE_DEMO';status:string;application_note?:string;notice?:string;parameters:{key:string;label:string;value:string|number;unit:string;source_ids:string[]}[];sources:CalculationRuleSource[]}
 export interface CalculationContext { kind: CalculationKind; messages: string[]; form_values?: CalculationFormValues;data_query?:CalculationDataQuery|null;data_revision?:string;rules_revision?:string }
 export interface CalculationReply {
   kind: CalculationKind

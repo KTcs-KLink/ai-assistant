@@ -50,7 +50,7 @@ function showResult(data) {
   result.append(make('h2','입력한 근무시간의 세전 추가수당'),make('p',`${data.period_start} ~ ${data.period_end} · 임금 기준월 ${data.wage_reference_month}`,'result-subtitle'))
   result.append(make('p',`총합을 마지막에 반올림한 참고액 ${money(data.reference_total_krw)}원`,'money'))
   const rounding=make('div',undefined,data.rounding_review_required?'rounding':'hint')
-  rounding.append(make('strong',data.rounding_review_required?'반올림 순서 확인이 필요해요':'두 반올림 가정의 결과가 같아요'),make('p',`수당 항목별 반올림 가정: ${money(data.per_allowance_rounding_total_krw)}원 · 총합 반올림 가정: ${money(data.reference_total_krw)}원`),make('p','원문은 10원 미만 반올림을 정하지만 항목 사이의 반올림 순서는 명시하지 않습니다. 실제 지급액은 별도 확인 대상입니다.'));result.append(rounding)
+  rounding.append(make('strong',data.rounding_review_required?'반올림 순서 확인이 필요해요':'두 반올림 가정의 결과가 같아요'),make('p',`수당 항목별 반올림 가정: ${money(data.per_allowance_rounding_total_krw)}원 · 총합 반올림 가정: ${money(data.reference_total_krw)}원`));result.append(rounding)
   const metrics=make('div',undefined,'metrics')
   for(const [title,time] of [['인정 연장',data.components.overtime.minutes],['휴일 실근무',data.components.holiday_within_8.minutes+data.components.holiday_over_8.minutes],['겹쳐 가산하는 야간',data.components.night.minutes]]) {const metric=make('div',undefined,'metric');metric.append(make('span',title),make('strong',duration(time)));metrics.append(metric)}
   result.append(metrics)
@@ -58,7 +58,7 @@ function showResult(data) {
   const head=make('tr');for(const title of ['수당 구간','인정시간','산식','반올림 전 금액 (원)'])head.append(make('th',title));table.append(head)
   for(const [key,component] of Object.entries(data.components)){const row=make('tr');for(const value of [labels[key],duration(component.minutes),`월 통상임금 ÷ 209 × ${component.rate} × ${component.minutes}/60`,component.amount.display_krw])row.append(make('td',value));table.append(row)}scroll.append(table);result.append(scroll)
   const details=make('details');details.append(make('summary','근무일별 8시간 구분 확인'));for(const day of data.details)details.append(make('p',`${day.worked_on} · ${day.day_type==='holiday'?'휴일':'통상 근무일'} · 실근무 ${duration(day.actual_minutes)} · 연장 ${duration(day.overtime)} · 휴일 8시간 이내 ${duration(day.holiday_within_8)} / 초과 ${duration(day.holiday_over_8)} · 야간 ${duration(day.night)}`));result.append(details)
-  const notes=make('ul');for(const text of data.warnings)notes.append(make('li',text));result.append(notes,make('p',`한전 공개 규정 참고 · ${data.rules.version}`,'hint'))
+  const notes=make('ul');for(const text of data.warnings)notes.append(make('li',text));result.append(notes,make('p',data.rules.version,'hint'))
 }
 el('add-work').addEventListener('click',addWork)
 for(const id of ['as-of','period-start'])el(id).addEventListener('change',()=>{for(const row of el('work-rows').children){row.querySelector('[data-field="date"]').min=el('period-start').value;row.querySelector('[data-field="date"]').max=el('as-of').value}})
@@ -66,14 +66,15 @@ el('work-form').addEventListener('input',invalidate);el('work-form').addEventLis
 el('work-form').addEventListener('reset',()=>{invalidate();el('work-rows').replaceChildren();rowSequence=0;setTimeout(()=>{setPeriod();addWork()},0)})
 el('work-form').addEventListener('submit',async event=>{
   event.preventDefault();invalidate();const current=sequence,controller=new AbortController();pending=controller;el('calculate').disabled=true;el('calculate').textContent='계산하고 있어요…'
-  try {const response=await fetch('/api/calculators/work-allowance',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',body:JSON.stringify(payload()),signal:controller.signal});const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'입력값을 확인해 주세요.');if(sequence===current)showResult(data)}
+  try {const response=await fetch('/api/calculators/work-allowance',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify(payload()),signal:controller.signal});const data=await response.json();if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'입력값을 확인해 주세요.');if(sequence===current)showResult(data)}
   catch(error){if(error.name!=='AbortError'&&sequence===current)el('error').textContent=error instanceof TypeError?'계산 서버에 연결하지 못했어요. 다시 시도해 주세요.':error.message}
   finally{if(pending===controller){pending=null;el('calculate').disabled=false;el('calculate').textContent='근무수당 계산하기'}}
 })
 setPeriod();addWork()
-fetch('/api/calculators/work-allowance/rules',{credentials:'omit',cache:'no-store'}).then(async response=>{
+fetch('/api/calculators/work-allowance/rules',{credentials:'same-origin',cache:'no-store'}).then(async response=>{
   if(!response.ok)throw new Error('rules unavailable');const data=await response.json(),target=el('source-content');target.replaceChildren(make('p',data.notice))
+  el('rule-origin').textContent=data.source_mode==='PUBLIC_STATUTE_DEMO'?'근로기준법 공개 조문에 따른 팀 시연 참고 계산':'수집한 한전 공개 규정의 산식에 따른 참고 계산'
   for(const formula of Object.values(data.formulae))target.append(make('p',formula,'formula'))
-  for(const source of data.sources){const block=make('div',undefined,'source-entry');block.append(make('strong',source.title+' · '+source.section),make('p',source.summary),make('p','설명용 요약 · 직접 인용문 아님','hint'),make('code','원본 SHA-256: '+source.source_file_sha256));target.append(block)}
+  for(const source of data.sources){const block=make('div',undefined,'source-entry');block.append(make('strong',source.title+' · '+source.section),make('p',source.summary),make('p','설명용 요약 · 직접 인용문 아님','hint'));if(source.source_file_sha256)block.append(make('code','원본 SHA-256: '+source.source_file_sha256));target.append(block)}
   for(const source of data.supplementary_sources){const link=make('a',source.title);link.href=source.url;link.target='_blank';link.rel='noreferrer';const paragraph=make('p');paragraph.append(link);target.append(paragraph)}
 }).catch(()=>{el('source-content').textContent='규정 정보를 불러오지 못했어요. 서버 연결을 확인해 주세요.'})
