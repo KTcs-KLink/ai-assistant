@@ -6,6 +6,7 @@ let accountRole = "reference";
 let portalCatalog;
 let photo;
 let reportTarget;
+let latestInquiry;
 let context = 0;
 
 function put(parent, tag, value) {
@@ -108,6 +109,58 @@ function onboardingChoices(area, entries, draft = "첫 출근 안내") {
   }
 }
 
+function drawAllowance(area, quote) {
+  put(area, "p", "시연 통상시급 " + quote.hourly_krw.toLocaleString("ko-KR") + "원");
+  table(area, {
+    title: quote.day + " 수당 참고액",
+    columns: ["구분", "확인 시간(분)", "참고액(원)"],
+    rows: quote.amounts.map((row) => [row.kind, row.minutes ?? "확인 필요", row.amount_krw ?? "산정 대기"]),
+  });
+  const link = put(area, "a", "근로기준법 제56조");
+  link.href = quote.source_url;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  const actions = put(area, "div", "");
+  actions.className = "action-line";
+  for (const row of quote.amounts.filter((item) => item.minutes > 0)) {
+    button(actions, row.kind + " 수당 신청서", () => ask(
+      [quote.day, "근무 구분: " + row.kind, "신청 시간(분): " + row.minutes, "증빙 문서 번호: " + quote.evidence].join("\n"),
+      { template: "allowance_request" },
+    ));
+  }
+}
+
+function drawMail(area, draft) {
+  put(area, "h3", "담당 부서 문의 메일");
+  const fields = put(area, "div", "");
+  fields.className = "desk-fields";
+  const label = put(fields, "label", "");
+  put(label, "span", "담당 부서");
+  const choose = document.createElement("select");
+  choose.append(new Option("부서를 선택해 주세요", ""));
+  for (const row of draft.departments) choose.append(new Option(row.name, row.id));
+  choose.value = draft.department;
+  label.append(choose);
+  const address = put(fields, "p", "");
+  function displayRecipient() {
+    const contact = draft.departments.find((row) => row.id === choose.value);
+    address.textContent = contact ? "수신 " + contact.email : "부서를 선택하면 등록된 주소가 표시됩니다.";
+  }
+  choose.addEventListener("change", displayRecipient);
+  displayRecipient();
+  const subject = fieldControl(fields, { key: "subject", label: "메일 제목", required: true }, draft.subject, false);
+  const body = fieldControl(fields, { key: "body", label: "메일 본문", kind: "multiline", required: true }, draft.body, false);
+  const id = crypto.randomUUID();
+  button(area, "발송 검토 요청", async () => {
+    if (!choose.value || !subject.value.trim() || !body.value.trim()) throw new Error("담당 부서와 제목, 본문을 확인해 주세요.");
+    if (!confirm("전용 승인자에게 이 문의 메일 검토를 요청할까요?")) return;
+    await json("mail", "POST", { id, department: choose.value, subject: subject.value, body: body.value, confirmed: true });
+    area.replaceChildren();
+    put(area, "p", "메일이 최종 승인 대기 중입니다.");
+    await refresh();
+  });
+}
+
 function draw(result, item) {
   const area = el("desk-result");
   area.replaceChildren();
@@ -117,6 +170,25 @@ function draw(result, item) {
   }
   if (result.kind === "record") {
     table(area, result.record);
+    return;
+  }
+  if (result.kind === "allowance_quote") {
+    drawAllowance(area, result);
+    return;
+  }
+  if (result.kind === "mail_draft") {
+    drawMail(area, result);
+    return;
+  }
+  if (result.kind === "public_rules") {
+    put(area, "h3", "공개 법령 근거");
+    for (const rule of result.rules) {
+      put(area, "p", rule.summary);
+      const reference = put(area, "a", rule.title);
+      reference.href = rule.url;
+      reference.target = "_blank";
+      reference.rel = "noreferrer";
+    }
     return;
   }
   if (result.kind === "onboarding_choices") {
@@ -179,6 +251,17 @@ function draw(result, item) {
   actions.className = "action-line";
   const selector = report ? { profile: result.profile } : { template: result.template };
   button(actions, "Word 내려받기", () => saveWord({ ...selector, values: read() }, spec.title));
+  if (result.template === "job_post") {
+    button(actions, "시연 접수 링크 열기", async () => {
+      if (!confirm("이 공고의 시연 지원 페이지를 만들까요? 링크를 받는 사람은 시연 PDF를 접수할 수 있습니다.")) return;
+      const posted = await json("recruitment/publish", "POST", { values: read(), confirmed: true });
+      const link = put(actions, "a", "시연 지원 페이지");
+      link.href = posted.path;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      await refresh();
+    });
+  }
   if (!report && spec.reviewers.length) {
     const id = item?.id ?? crypto.randomUUID();
     button(actions, item ? "보완 제출" : "확인하고 시연 신청", async () => {
@@ -242,8 +325,11 @@ async function send(event) {
         return;
       }
     }
-    await ask(text, reportTarget ? { profile: reportTarget } : {}, at);
+    const email = /(?:이메일|메일).{0,14}(?:보내|발송|작성|초안|문의)|(?:보내|발송).{0,8}(?:이메일|메일)/u.test(text);
+    const options = email ? { mail_context: latestInquiry } : reportTarget ? { profile: reportTarget } : {};
+    await ask(text, options, at);
     if (at === context) {
+      if (!email) latestInquiry = text;
       reportTarget = undefined;
       el("desk-text").value = "";
       el("message").textContent = "";
@@ -274,6 +360,7 @@ function documentList(parent, rows, review) {
       put(list, "dd", value);
     }
     if (item.note) put(details, "p", item.note);
+    if (item.ledger_summary?.length) put(details, "p", item.ledger_summary.join(" · "));
     const actions = put(details, "div", "");
     actions.className = "action-line";
     if (review) {
@@ -303,13 +390,85 @@ function documentList(parent, rows, review) {
   }
 }
 
+function mailList(result) {
+  el("mail-work").hidden = !result.ready;
+  el("mail-work-title").textContent = result.can_review ? "문의 메일 최종 검토" : "내 문의 메일";
+  const parent = el("mail-work-items");
+  parent.replaceChildren();
+  if (result.ready && !result.items.length) {
+    put(parent, "p", "검토 요청된 메일이 없습니다.");
+  }
+  for (const item of result.items) {
+    const block = put(parent, "details", "");
+    put(block, "summary", item.subject + " · " + item.status_label);
+    put(block, "p", "발신 " + item.sender);
+    put(block, "p", "수신 " + item.department + " · " + item.recipient);
+    put(block, "pre", item.body);
+    if (result.can_review && item.status === "awaiting_approval") {
+      button(block, "최종 승인 및 Gmail 발송", async () => {
+        if (!confirm("수신 " + item.recipient + "\n제목 " + item.subject + "\n이 메일을 실제로 발송할까요?")) return;
+        const sent = await json("mail/" + item.id + "/approve", "POST", {
+          confirmed: true, revision: item.revision, digest: item.digest,
+        });
+        await refresh();
+        el("message").textContent = sent.status_label;
+      });
+    }
+    if (item.status === "awaiting_approval") {
+      button(block, "발송 요청 취소", async () => {
+        if (!confirm("이 메일의 발송 요청을 취소할까요?")) return;
+        await json("mail/" + item.id + "/cancel", "POST", { revision: item.revision, confirmed: true });
+        await refresh();
+      });
+    }
+  }
+}
+
+function jobsList(items) {
+  const area = el("job-reception-items");
+  area.replaceChildren();
+  if (!items.length) put(area, "p", "열거나 마감한 시연 공고가 없습니다.");
+  for (const item of items) {
+    const details = put(area, "details", "");
+    put(details, "summary", item.title + " · " + (item.open ? "접수 링크 열림" : "접수 마감"));
+    if (item.open) {
+      const link = put(details, "a", "시연 지원 페이지");
+      link.href = item.path;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      button(details, "시연 접수 마감", async () => {
+        if (!confirm(item.title + " 시연 접수를 마감할까요?")) return;
+        await json("recruitment/" + item.id + "/close", "POST", { confirmed: true });
+        await refresh();
+      });
+    }
+    const files = put(details, "ul", "");
+    button(details, "접수 서류 불러오기", async () => {
+      const result = await json("recruitment/" + item.id + "/receipts");
+      files.replaceChildren();
+      if (!result.items.length) put(files, "li", "접수된 시연 지원서가 없습니다.");
+      for (const record of result.items) {
+        const li = put(files, "li", record.display_name + " · " + record.email + " · ");
+        const download = put(li, "a", record.filename);
+        download.href = record.path;
+      }
+    });
+  }
+}
+
 async function refresh() {
   const at = context;
   const staff = accountRole === "hr_staff";
-  const [own, review] = await Promise.all([json("work-items"), staff ? json("review-queue") : Promise.resolve(null)]);
+  const [own, review, mail, jobs] = await Promise.all([
+    json("work-items"), staff ? json("review-queue") : null, json("mail"), staff ? json("recruitment") : null,
+  ]);
   if (at !== context) return;
   documentList(el("document-items"), own.items, false);
-  if (staff) documentList(el("review-items"), review.items, true);
+  if (staff) {
+    documentList(el("review-items"), review.items, true);
+    jobsList(jobs.items);
+  }
+  mailList(mail);
 }
 
 export async function switchDesk(role) {
@@ -320,12 +479,17 @@ export async function switchDesk(role) {
   el("desk-result").replaceChildren();
   el("document-items").replaceChildren();
   el("review-items").replaceChildren();
+  el("mail-work-items").replaceChildren();
+  el("mail-work").hidden = true;
+  el("job-reception-items").replaceChildren();
+  el("job-reception").hidden = role !== "hr_staff";
   el("desk-text").value = "";
   el("desk-send").disabled = false;
   el("desk-ocr").hidden = true;
   el("desk-ocr-text").textContent = "";
   el("document-review").hidden = role !== "hr_staff";
   reportTarget = undefined;
+  latestInquiry = undefined;
   unstage();
   if (!["employee", "hr_staff"].includes(role)) return;
   const response = await json("catalog");

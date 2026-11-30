@@ -21,7 +21,7 @@
   <section id="sign-in">
     <h2>시연 로그인</h2>
     <form id="login">
-      <label>계정<select name="username"><option value="hr.b">일반 사용자</option><option value="hr.a">인사담당자</option></select></label>
+      <label>계정<select name="username"><option value="hr.b">일반 사용자</option><option value="hr.a">인사담당자</option><option value="hr.mail">메일 전용 승인자</option></select></label>
       <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
       <button>로그인</button>
     </form>
@@ -56,6 +56,14 @@
     <section id="document-review" hidden>
       <h2>인사 문서 검토</h2>
       <div id="review-items"></div>
+    </section>
+    <section id="mail-work" hidden>
+      <h2 id="mail-work-title">문의 메일</h2>
+      <div id="mail-work-items"></div>
+    </section>
+    <section id="job-reception" hidden>
+      <h2>시연 채용 접수</h2>
+      <div id="job-reception-items"></div>
     </section>
     <div class="grid">
       <section>

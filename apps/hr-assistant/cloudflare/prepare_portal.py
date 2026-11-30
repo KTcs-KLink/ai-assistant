@@ -108,6 +108,36 @@ def views(records, payroll, employee_id, staff):
     }
 
 
+def write_ledger_fixture(directory, payroll, accounts):
+    with (directory / "ledger.sql").open("w", encoding="utf-8", newline="\n") as output:
+        output.write((HERE / "ledger_schema.sql").read_text(encoding="utf-8") + "\n")
+        for username, employee_id in accounts.items():
+            employee = next(row for row in payroll["employees"] if row["employee_id"] == employee_id)
+            schedules = {row["worked_on"]: row for row in payroll["work_schedules"]
+                         if row["employee_id"] == employee_id and row["approval_status"] == "approved"}
+            for row in payroll["attendance_records"]:
+                day = row["worked_on"]
+                if row["employee_id"] != employee_id or row["approval_status"] != "approved" or day not in schedules:
+                    continue
+                values = (row["check_in_at"], row["check_out_at"], row["break_minutes"], row["actual_minutes"],
+                          row["overtime_minutes"], row["night_minutes"])
+                output.write(seed(insert("team_attendance_current", username, day, schedules[day]["day_type"],
+                                         employee["standard_day_minutes"], *values, 1)))
+            for period in payroll["payroll_periods"]:
+                if (period["employee_id"] != employee_id or period["status"] != "basis_verified"
+                        or not period["ordinary_wage_confirmed"] or not period["items_complete"]
+                        or employee["employment_type"] != "regular_full_time" or employee["standard_week_minutes"] != 2400):
+                    continue
+                items = [row for row in payroll["payroll_items"] if row["employee_id"] == employee_id
+                         and row["period"] == period["period"]]
+                if not items or any(type(row["ordinary_wage_included"]) is not bool for row in items):
+                    continue
+                wage = sum(row["amount_krw"] for row in items if row["ordinary_wage_included"])
+                if wage > 0:
+                    output.write(seed(insert("team_payroll_basis", username, period["period"], wage, 209 * 60,
+                                             period["source_revision"])))
+
+
 def prepare(snapshot):
     directory = snapshot.resolve()
     if not directory.is_relative_to(HERE / ".local"):
@@ -122,15 +152,18 @@ def prepare(snapshot):
     payroll = fixture()
     if any(row["is_synthetic"] is not True for rows in payroll.values() for row in rows):
         raise ValueError("Cloud records must use the project synthetic fixture")
+    accounts = {}
     with (directory / "portal.sql").open("w", encoding="utf-8", newline="\n") as output:
         output.write((HERE / "portal_schema.sql").read_text(encoding="utf-8") + "\n")
         for username, scenario in (("hr.a", "complete"), ("hr.b", "missing_night")):
             employee_id, label = calculation_data.SCENARIOS[scenario]
+            accounts[username] = employee_id
             records = hr_work_store.example_data({"scenario": scenario})
             output.write(seed(insert("team_work_profiles", username, label,
                                      records["profile"]["department"], employee_id)))
             for kind, content in views(records, payroll, employee_id, username == "hr.a").items():
                 output.write(seed(insert("team_personal_views", username, kind, tidy_json(content))))
+    write_ledger_fixture(directory, payroll, accounts)
     return {"forms": len(data["forms"]), "reports": len(data["reports"]),
             "domains": len(data["domains"]), "profile_accounts": 2}
 

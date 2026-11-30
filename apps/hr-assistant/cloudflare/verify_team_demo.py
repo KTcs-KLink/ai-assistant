@@ -60,8 +60,9 @@ def verify(snapshot):
             form_items = expect(user.get(TEAM + "/forms"), 200).json()["items"]
             links = [row for row in form_items if row["kind"] == "publisher_original"]
             pages = [row for row in form_items if row["kind"] == "publisher_page"]
+            verified_files = [row for row in form_items if row["kind"] == "verified_rule_file"]
             assert len(links) == len(publisher_keys()) == health["forms"] == 27
-            assert len(pages) == health["publisher_pages"]
+            assert len(pages) + len(verified_files) == health["publisher_pages"]
 
             def source_link(key):
                 response = expect(user.get(FORMS + key), 307)
@@ -73,6 +74,11 @@ def verify(snapshot):
                 key = row["path"].rsplit("/", 1)[-1]
                 target = expect(user.get(row["path"]), 307).headers["location"]
                 assert target == expected_files[key]["source"] + "#page=" + row["page_label"].split(",")[0]
+            for row in verified_files:
+                key = row["path"].rsplit("/", 1)[-1]
+                raw = expect(user.get(row["path"]), 200).content
+                assert sha256(raw).hexdigest() == expected_files[key]["sha256"]
+                assert expect(user.get(row["publisher_path"]), 307).headers["location"].startswith(expected_files[key]["source"] + "#page=")
             with httpx.Client(trust_env=False, follow_redirects=True, timeout=15) as publisher:
                 raw = expect(publisher.get(expected_files["handover"]["source"]), 200).content
                 assert sha256(raw).hexdigest() == expected_files["handover"]["sha256"]
@@ -104,6 +110,7 @@ def verify(snapshot):
         "welfare_submitted_approved_and_visible": True,
         "statute_allowance_reference_krw": 60000, "publisher_original_links": len(links),
         "matched_publisher_page_links": len(pages),
+        "verified_statutory_form_files": len(verified_files),
         "representative_original_digest_match": True,
         "onboarding_mail_previews": len(mail["items"]), "real_emails_sent": mail["sent"],
         "kepco_rag_connected": False, "remaining_original_files_connected": False,

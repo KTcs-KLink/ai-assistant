@@ -63,10 +63,17 @@ async function forms() {
   list.replaceChildren();
   for (const item of items) {
     const text = item.kind === "publisher_page" ? item.title + " · 게시처 PDF " + item.page_label + "쪽" : item.title;
-    const link = append(append(list, "li", ""), "a", text);
+    const row = append(list, "li", "");
+    const link = append(row, "a", text);
     link.href = item.path;
     link.target = "_blank";
     link.rel = "noreferrer";
+    if (item.publisher_path) {
+      const original = append(row, "a", " · 게시기관 근거");
+      original.href = item.publisher_path;
+      original.target = "_blank";
+      original.rel = "noreferrer";
+    }
   }
 }
 

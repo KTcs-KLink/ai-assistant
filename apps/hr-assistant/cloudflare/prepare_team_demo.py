@@ -56,7 +56,7 @@ def build(subdomain, database_id, ocr_dependencies):
     pepper = secrets.token_hex(32)
     accounts = []
     with (snapshot / "seed.sql").open("w", encoding="utf-8", newline="\n") as output:
-        for filename in ("schema.sql", "team_schema.sql"):
+        for filename in ("schema.sql", "team_schema.sql", "mail_schema.sql", "recruitment_schema.sql"):
             output.write((HERE / filename).read_text(encoding="utf-8") + "\n")
         linked_forms(output)
         onboarding(output)
@@ -78,7 +78,8 @@ def build(subdomain, database_id, ocr_dependencies):
     (snapshot / "wrangler.json").write_text(json.dumps(configuration, indent=2), encoding="utf-8")
     prepare_portal(snapshot)
     with (snapshot / "seed.sql").open("a", encoding="utf-8", newline="\n") as output:
-        output.write((snapshot / "portal.sql").read_text(encoding="utf-8"))
+        for filename in ("portal.sql", "ledger.sql"):
+            output.write((snapshot / filename).read_text(encoding="utf-8"))
     stage_ocr(ocr_dependencies, snapshot)
     guide = [f"K:LINK Workers 팀 시연\nhttps://{host}/", ""]
     for account in accounts:

@@ -66,11 +66,13 @@ export async function teamDemo(request, env, current, now, path, json, problem) 
   if (method === "GET" && path === TEAM + "/forms") {
     const { results } = await env.DB.prepare(
       "SELECT form_key,title,'publisher_original' AS kind,NULL AS page_label FROM team_form_links UNION ALL " +
-      "SELECT form_key,title,'publisher_page' AS kind,page_label FROM team_form_pages ORDER BY kind,form_key",
+      "SELECT p.form_key,p.title,CASE WHEN f.form_key IS NULL THEN 'publisher_page' ELSE 'verified_rule_file' END AS kind,p.page_label " +
+      "FROM team_form_pages p LEFT JOIN hr_original_forms f ON p.form_key=f.form_key ORDER BY kind,form_key",
     ).all();
     return json({ items: results.map((row) => ({
       title: row.title, kind: row.kind, page_label: row.page_label,
-      path: (row.kind === "publisher_original" ? FORM : TEAM + "/form-source/") + row.form_key,
+      path: (row.kind !== "publisher_page" ? FORM : TEAM + "/form-source/") + row.form_key,
+      publisher_path: row.kind === "verified_rule_file" ? TEAM + "/form-source/" + row.form_key : undefined,
     })) });
   }
   if (method === "GET" && path.startsWith(TEAM + "/form-source/")) {

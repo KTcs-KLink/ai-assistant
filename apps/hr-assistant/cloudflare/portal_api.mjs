@@ -1,6 +1,12 @@
 import { certificatePdf, formWord, reportWord } from "./document_formats.mjs";
 import { reportChoice, reportFields, reportMissing, validDate } from "./memo_draft.mjs";
 import { readInput } from "./team_demo.mjs";
+import { isMailQuestion, mailSuggestion } from "./mail_portal.mjs";
+import { publicRuleAnswer } from "./public_labor_rules.mjs";
+import { publishJob } from "./recruitment.mjs";
+import {
+  LedgerCheck, commitLedgerApproval, effectSummary, evidenceFor, ledgerDate, ledgerQuote, ledgerTemplate, ledgerView, planLedger,
+} from "./time_ledger.mjs";
 
 const BASE = "/api/team-demo/";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -133,6 +139,11 @@ function reportValues(spec, raw, profile) {
 function byTemplate(forward, key, profile, text) {
   const spec = forward.forms[key];
   const values = extractedFields(spec.fields, text);
+  if (ledgerTemplate(key) && !values.day) {
+    const day = ledgerDate(text);
+    if (day) values.day = day;
+  }
+  if (key === "allowance_request" && validDate(values.day) && !values.evidence) values.evidence = evidenceFor(values.day);
   if (spec.fields.some((field) => field.key === "department") && !values.department && key !== "transfer") {
     values.department = profile.department;
   }
@@ -189,8 +200,24 @@ async function assistant(request, env, current, forward, profile, json, problem)
     if (!permitted(spec, current)) return problem(403, "인사담당자 권한이 필요합니다.");
     return json(byTemplate(forward, input.template, profile, text));
   }
+  if (isMailQuestion(text) && !/첫\s*출근|입사\s*안내|온보딩/u.test(text)) {
+    return json(mailSuggestion(env, text, input.mail_context));
+  }
   if (input.hire_number !== undefined || /첫\s*출근\s*안내|입사\s*안내\s*(?:메일|이메일)|온보딩\s*(?:메일|이메일)/u.test(text)) {
     return onboardingPreview(env, current, text, input.hire_number, json, problem);
+  }
+  if (/승인\s*수당\s*원장|수당\s*(?:조정|반영)\s*내역/u.test(text)) {
+    return json({ kind: "record", record: await ledgerView(env, current.username, "승인 수당 원장") });
+  }
+  if (/(?:수당.{0,14}(?:시연\s*)?(?:계산|검증)|(?:계산|검증).{0,14}수당)/u.test(text)) {
+    const date = ledgerDate(text);
+    if (!date) return json({ kind: "message", text: "시연 근태와 통상임금으로 수당을 계산할 날짜를 입력해 주세요. 예시 2026-11-13 수당 계산" });
+    try {
+      return json(await ledgerQuote(env, current.username, date));
+    } catch (error) {
+      if (error instanceof LedgerCheck) return json({ kind: "message", text: error.message });
+      throw error;
+    }
   }
   if (/보고서.{0,16}(?:작성|만들)/u.test(text) && text.length < 35 && !input.profile && !reportChoice(text)) {
     return json({ kind: "report_choices", text: "작성할 보고서 종류를 골라 주세요. 메모를 함께 보내면 내용을 채웁니다." });
@@ -202,6 +229,8 @@ async function assistant(request, env, current, forward, profile, json, problem)
     const values = reportFields(spec, text, profile);
     return json({ kind: "report", profile: type, specification: spec, values, missing: reportMissing(spec, values) });
   }
+  const publicLaw = publicRuleAnswer(text);
+  if (publicLaw && /법령|근로기준법|채용절차법|법정|조문|제\s*\d{1,3}\s*조/u.test(text)) return json(publicLaw);
   const key = chooseForm(forward, text);
   if (key) {
     const spec = workTemplate(forward, key);
@@ -213,8 +242,9 @@ async function assistant(request, env, current, forward, profile, json, problem)
     if (found[0] === "지원서류 시연 접수" && current.role !== "hr_staff") return problem(403, "인사담당자 권한이 필요합니다.");
     const row = await env.DB.prepare("SELECT content FROM team_personal_views WHERE owner=? AND kind=?")
       .bind(current.username, found[0]).first();
-    if (row) return json({ kind: "record", record: JSON.parse(row.content) });
+    if (row) return json({ kind: "record", record: await ledgerView(env, current.username, found[0], JSON.parse(row.content)) });
   }
+  if (publicLaw) return json(publicLaw);
   if (/규정|지급\s*기준|근거|조문|법정|대상\s*조건/u.test(text)) {
     return json({ kind: "message", text: "이 질문은 회사 규정 근거 확인이 필요합니다. 팀판에서 한전 근거 데이터 연결을 확인해 주세요." });
   }
@@ -223,13 +253,14 @@ async function assistant(request, env, current, forward, profile, json, problem)
 
 function itemView(row, forward) {
   const template = forward.forms[row.template];
-  const values = JSON.parse(row.values_json);
+  const { __ledger, ...values } = JSON.parse(row.values_json);
   return {
     id: row.id, template: row.template, title: template.title, status: row.status, status_label: LABELS[row.status],
     review_step: row.review_step, next_reviewer: template.reviewers[row.review_step] ?? null,
     revision: row.revision, note: row.note, values,
     display_fields: template.fields.filter((field) => values[field.key]).map((field) => [field.label, values[field.key]]),
     certificate_ready: template.is_certificate && row.status === "approved",
+    ledger_summary: effectSummary(__ledger),
   };
 }
 
@@ -251,14 +282,27 @@ async function writeItem(request, env, current, forward, now, json, problem) {
   if (!permitted(spec, current)) return problem(403, "인사담당자 권한이 필요합니다.");
   const { fields, issues } = validateForm(spec, input.values);
   if (issues.length) return problem(422, "확인할 항목 · " + issues.join(", "));
-  const values = JSON.stringify(fields);
   const previous = await env.DB.prepare("SELECT * FROM team_work_items WHERE id=? AND owner=?").bind(id, current.username).first();
   if (previous) {
     if (previous.template !== input.template) return problem(409, "같은 문서 번호의 양식을 확인해 주세요.");
-    if (previous.status === "submitted" && previous.values_json === values) return json(itemView(previous, forward), 200);
+    if (previous.status === "submitted" && JSON.stringify(itemView(previous, forward).values) === JSON.stringify(fields)) {
+      return json(itemView(previous, forward), 200);
+    }
     if (previous.status !== "returned" || previous.revision !== input.revision) {
       return problem(409, "최근 신청 상태를 다시 확인해 주세요.");
     }
+  }
+  let ledger;
+  if (ledgerTemplate(input.template)) {
+    try {
+      ledger = await planLedger(env, current.username, input.template, fields);
+    } catch (error) {
+      if (error instanceof LedgerCheck) return problem(422, error.message);
+      throw error;
+    }
+  }
+  const values = JSON.stringify({ ...fields, ...(ledger ? { __ledger: ledger } : {}) });
+  if (previous) {
     const saved = await env.DB.prepare(
       "UPDATE team_work_items SET values_json=?,status='submitted',review_step=0,revision=revision+1,note='',updated=? " +
       "WHERE owner=? AND id=? AND revision=? AND status='returned' RETURNING *",
@@ -289,6 +333,13 @@ async function reviewItem(request, env, current, forward, now, id, json, problem
   const spec = workTemplate(forward, previous.template);
   const step = input.action === "return" ? previous.review_step : previous.review_step + 1;
   const status = input.action === "return" ? "returned" : step >= spec.reviewers.length ? "approved" : "submitted";
+  if (status === "approved" && ledgerTemplate(previous.template)) {
+    const effect = JSON.parse(previous.values_json).__ledger;
+    if (!effect) return problem(409, "반영 근거가 없는 신청입니다. 보완 요청 후 다시 제출해 주세요.");
+    const posted = await commitLedgerApproval(env, previous, effect, current.username, step, note, now);
+    return posted ? json(itemView(posted, forward)) :
+      problem(409, "원장 기록이 달라졌거나 이미 반영된 날짜입니다. 보완 요청 후 다시 확인해 주세요.");
+  }
   const updated = await env.DB.prepare(
     "UPDATE team_work_items SET status=?,review_step=?,revision=revision+1,reviewer=?,note=?,updated=? " +
     "WHERE id=? AND owner<>? AND revision=? AND status='submitted' RETURNING *",
@@ -314,7 +365,7 @@ async function itemDownload(request, env, current, forward, id, problem) {
 
 export async function portalApi(request, env, current, now, path, json, problem) {
   const route = path.startsWith(BASE) ? path.slice(BASE.length) : "";
-  if (!["catalog", "assistant", "documents", "work-items", "review-queue"].includes(route) && !route.startsWith("work-items/")) return null;
+  if (!["catalog", "assistant", "documents", "work-items", "review-queue", "recruitment/publish"].includes(route) && !route.startsWith("work-items/")) return null;
   const method = request.method;
   const forward = await catalog(request, env);
   if (method === "GET" && route === "catalog") {
@@ -329,6 +380,14 @@ export async function portalApi(request, env, current, now, path, json, problem)
     return current.role === "hr_staff" ? listItems(env, current, forward, true, json) : problem(403, "인사담당자 권한이 필요합니다.");
   }
   if (method === "POST" && route === "work-items") return writeItem(request, env, current, forward, now, json, problem);
+  if (method === "POST" && route === "recruitment/publish") {
+    if (current.role !== "hr_staff") return problem(403, "인사담당자 권한이 필요합니다.");
+    const input = await readInput(request, 26000);
+    if (input?.confirmed !== true) return problem(422, "시연 공고 내용과 접수 시작을 확인해 주세요.");
+    const { fields, issues } = validateForm(forward.forms.job_post, input.values);
+    if (issues.length) return problem(422, "확인할 항목 · " + issues.join(", "));
+    return publishJob(env, current.username, fields, now, json, problem);
+  }
   const item = route.match(/^work-items\/([0-9a-f-]{36})\/(review|download)$/u);
   if (item && UUID.test(item[1])) {
     if (method === "POST" && item[2] === "review") return reviewItem(request, env, current, forward, now, item[1], json, problem);

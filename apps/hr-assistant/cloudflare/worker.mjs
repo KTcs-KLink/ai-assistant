@@ -1,5 +1,7 @@
 import { teamDemo } from "./team_demo.mjs";
 import { portalApi } from "./portal_api.mjs";
+import { mailPortal } from "./mail_portal.mjs";
+import { publicRecruitment, recruitmentStaff } from "./recruitment.mjs";
 
 const SESSION = "/api/benefits/session";
 const HR = "/api/benefits/hr";
@@ -97,7 +99,7 @@ async function readLogin(request) {
     }
     const value = JSON.parse(text + decoder.decode());
     if (!value || typeof value.username !== "string" || typeof value.password !== "string" ||
-        !/^hr\.[ab]$/.test(value.username) || !/^[a-zA-Z0-9_-]{24,64}$/.test(value.password)) return null;
+        !/^hr\.(?:a|b|mail|qa-[0-9a-f]{12})$/.test(value.username) || !/^[a-zA-Z0-9_-]{24,64}$/.test(value.password)) return null;
     return value;
   } catch {
     return null;
@@ -214,9 +216,14 @@ async function handle(request, env) {
     if (cloudDemo) {
       const data = await env.DB.prepare(
         "SELECT (SELECT count(*) FROM team_form_links) AS forms, (SELECT count(*) FROM team_form_pages) AS publisher_pages, " +
-        "(SELECT count(*) FROM team_onboarding_previews) AS onboarding",
+        "(SELECT count(*) FROM team_onboarding_previews) AS onboarding, " +
+        "(SELECT count(*) FROM hr_original_forms) AS verified_rule_files",
       ).first();
-      return json({ runtime: "cloudflare-worker", coverage: "TEAM_CLOUD_DEMO", full_parity_verified: false, ...data });
+      return json({
+        runtime: "cloudflare-worker", coverage: "TEAM_CLOUD_DEMO", full_parity_verified: false,
+        attendance_ledger: true, recruitment_pdf_intake: true, gmail_configured: Boolean(env.TEAM_GMAIL_OUTREACH),
+        ...data,
+      });
     }
     const data = await env.DB.prepare(
       "SELECT (SELECT count(*) FROM hr_sources) AS source_count, (SELECT count(*) FROM hr_original_forms) AS form_count",
@@ -225,13 +232,18 @@ async function handle(request, env) {
   }
   if (path === "/api/runtime/data-policy" && method === "GET") {
     return json({
-      mode: "LOCAL_EMPLOYEE_DEMO", employee_data_provider: "LOCAL_PERSONAL_SYNTHETIC",
-      demo_login_enabled: true, synthetic_data_enabled: true, synthetic_record_writes_enabled: false,
+      mode: cloudDemo ? "TEAM_CLOUD_DEMO" : "LOCAL_EMPLOYEE_DEMO",
+      employee_data_provider: cloudDemo ? "D1_SYNTHETIC" : "LOCAL_PERSONAL_SYNTHETIC",
+      demo_login_enabled: true, synthetic_data_enabled: true, synthetic_record_writes_enabled: cloudDemo,
       personal_login_accounts: [{ username: "hr.b", role: "employee" }, { username: "hr.a", role: "hr_staff" }],
       employee_records_connected: false, approval_connected: false, public_deployment_ready: false,
     });
   }
   const now = Math.floor(Date.now() / 1000);
+  if (cloudDemo) {
+    const jobs = await publicRecruitment(request, env, now, path, json, problem);
+    if (jobs) return jobs;
+  }
   if (path === SESSION + "/personal-login" && method === "POST") return login(request, env, now);
   if (path.startsWith("/api/")) {
     const current = await account(request, env, now);
@@ -245,7 +257,16 @@ async function handle(request, env) {
       return problem(403, "인사담당자 권한이 필요합니다.");
     }
     if (cloudDemo) {
+      const prefix = HR + "/work/public-forms/";
+      if (method === "GET" && path.startsWith(prefix)) {
+        const key = path.slice(prefix.length);
+        if (!/^[a-z0-9_]{1,64}$/.test(key)) return problem(404, "연결된 원본을 찾지 못했어요.");
+        const original = await env.DB.prepare("SELECT * FROM hr_original_forms WHERE form_key=?").bind(key).first();
+        if (original) return download(request, env, original);
+      }
       return await teamDemo(request, env, current, now, path, json, problem) ??
+        await mailPortal(request, env, current, now, path, json, problem) ??
+        await recruitmentStaff(request, env, current, path, json, problem) ??
         await portalApi(request, env, current, now, path, json, problem) ??
         problem(501, "이 업무는 Workers 팀 시연판에 아직 이관되지 않았어요.");
     }
