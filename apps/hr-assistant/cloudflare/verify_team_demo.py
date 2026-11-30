@@ -10,6 +10,7 @@ import socket
 import httpx
 
 from prepare_local import APP, publisher_keys, read_json
+from prepare_team_demo import MATCHED_FORM_PAGES, publisher_catalogs
 
 
 TEAM = "/api/team-demo"
@@ -66,11 +67,19 @@ def verify(snapshot):
                                 for row in form_items if row["kind"] == "authorized_file"}
             assert len(links) + len(publisher_keys() & authorized_files.keys()) == health["forms"] == 27
             assert len(authorized_files) == health["additional_original_files"]
-            catalogs = {"minutes_business": "회의록(기본서식)", "meeting_result_business": "회의결과보고서",
-                        "weekly_business": "주간 업무실적 보고서"}
+            catalogs = publisher_catalogs()
             assert {row["title"]: row["path"] for row in catalog_links} == {
-                title: expected_files[key]["source"] for key, title in catalogs.items() if key not in authorized_files
+                title: target for key, (title, target) in catalogs.items() if key not in authorized_files
             }
+            if not authorized_files:
+                assert len(form_items) == len(expected_files)
+                assert len(pages) + len(verified_files) == health["publisher_pages"]
+            for key, expected_pages in MATCHED_FORM_PAGES.items():
+                if key not in authorized_files:
+                    row = next(row for row in pages if row["path"].endswith("/" + key))
+                    assert row["page_label"] == ", ".join(map(str, expected_pages))
+            for key in (catalogs.keys() | MATCHED_FORM_PAGES.keys()) - authorized_files.keys():
+                expect(user.get(FORMS + key), 404)
             evidence = expect(user.get("/api/benefits/hr/evidence", params={"q": "연차"}), 200).json()
             assert evidence["mode"] == "AUTHORIZED_KEPCO_EVIDENCE"
             if not health["kepco_source_documents"]:
@@ -127,6 +136,7 @@ def verify(snapshot):
         "statute_allowance_reference_krw": 60000, "publisher_original_links": len(links),
         "matched_publisher_page_links": len(pages),
         "publisher_catalog_links": len(catalog_links),
+        "original_form_entries": len(form_items),
         "verified_statutory_form_files": len(verified_files),
         "representative_original_digest_match": True,
         "onboarding_mail_previews": len(mail["items"]), "real_emails_sent": mail["sent"],

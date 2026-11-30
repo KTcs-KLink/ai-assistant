@@ -8,7 +8,7 @@ import re
 import secrets
 import shutil
 import tempfile
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from uuid import UUID
 
 from prepare_local import APP, HERE, insert, publisher_keys, read_json, seed
@@ -16,15 +16,45 @@ from prepare_ocr import stage_ocr
 from prepare_portal import prepare as prepare_portal
 
 
-def publisher_catalogs(output):
+MATCHED_FORM_PAGES = {
+    "cooperation_letter": (14,),
+    "kocca_internal_report": (14, 15),
+    "employee_certificate_request": (465,),
+}
+
+
+def publisher_catalogs():
     forms = read_json(APP / "server/data/public_forms/catalog.json")["files"]
-    titles = {"minutes_business": "회의록(기본서식)", "meeting_result_business": "회의결과보고서",
-              "weekly_business": "주간 업무실적 보고서"}
-    for key, title in titles.items():
-        publisher = forms[key]["source"]
-        if urlsplit(publisher).scheme != "https" or urlsplit(publisher).hostname != "www.bizinfo.go.kr":
-            raise ValueError("The verified Business Info listing changed")
+    catalogs = {
+        "minutes_business": ("회의록(기본서식)", forms["minutes_business"]["source"]),
+        "meeting_result_business": ("회의결과보고서", forms["meeting_result_business"]["source"]),
+        "weekly_business": ("주간 업무실적 보고서", forms["weekly_business"]["source"]),
+        "kepco_personnel_guidelines": ("한국전력공사 인사관리지침 HWP", forms["kepco_personnel_guidelines"]["source"]
+                                       + "?" + urlencode({"s_word": "인사관리지침", "s_field": "ALL"})),
+        "withholding_request": (forms["withholding_request"]["title"],
+                                "https://www.kims.re.kr/v17/bbx/board.php?bx_table=05_02&wr_id=1041"),
+        "ndsu_onboarding": (forms["ndsu_onboarding"]["title"],
+                            "https://www.ndsu.edu/hr/prospective_employee_resources/onboarding"),
+    }
+    for key, (_, publisher) in catalogs.items():
+        url = urlsplit(publisher)
+        if url.scheme != "https" or url.hostname != urlsplit(forms[key]["source"]).hostname or url.username or url.password:
+            raise ValueError(f"The verified publisher listing changed: {key}")
+    return catalogs
+
+
+def publisher_references(output):
+    forms = read_json(APP / "server/data/public_forms/catalog.json")["files"]
+    for key, (title, publisher) in publisher_catalogs().items():
         output.write(seed(insert("team_form_catalog_refs", key, title, publisher)))
+    for key, pages in MATCHED_FORM_PAGES.items():
+        record = forms[key]
+        url = urlsplit(record["source"])
+        if url.scheme != "https" or not url.hostname or url.username or url.password:
+            raise ValueError(f"Invalid form publisher link: {key}")
+        target = url._replace(fragment=f"page={pages[0]}").geturl()
+        page_label = ", ".join(map(str, pages))
+        output.write(seed(insert("team_form_pages", key, record["title"], target, page_label)))
 
 
 def linked_forms(output):
@@ -71,7 +101,7 @@ def build(subdomain, database_id, ocr_dependencies):
                          "recruitment_inbox_schema.sql", "team_authorized_assets.sql"):
             output.write((HERE / filename).read_text(encoding="utf-8") + "\n")
         linked_forms(output)
-        publisher_catalogs(output)
+        publisher_references(output)
         onboarding(output)
         for username, label, role in (("hr.b", "일반 사용자", "employee"), ("hr.a", "인사담당자", "hr_staff")):
             password = secrets.token_urlsafe(24)

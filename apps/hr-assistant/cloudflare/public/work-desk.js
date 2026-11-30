@@ -191,6 +191,18 @@ function draw(result, item) {
     }
     return;
   }
+  if (result.kind === "kepco_publisher_links") {
+    put(area, "h3", "한전 공식 규정 게시처");
+    put(area, "p", "원문과 개정일은 한전에서 확인할 수 있습니다.");
+    const list = put(area, "ul", "");
+    for (const link of [...result.links, { title: "전체 규정 목록", url: result.publisher_url }]) {
+      const reference = put(put(list, "li", ""), "a", link.title);
+      reference.href = link.url;
+      reference.target = "_blank";
+      reference.rel = "noreferrer";
+    }
+    return;
+  }
   if (result.kind === "kepco_sources") {
     put(area, "h3", "한전 규정 원문 근거");
     for (const source of result.sources) {

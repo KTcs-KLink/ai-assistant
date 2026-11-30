@@ -3,6 +3,7 @@ import { reportChoice, reportFields, reportMissing, validDate } from "./memo_dra
 import { readInput } from "./team_demo.mjs";
 import { isMailQuestion, mailSuggestion } from "./mail_portal.mjs";
 import { publicRuleAnswer } from "./public_labor_rules.mjs";
+import { kepcoPublisherReference } from "./kepco_publisher.mjs";
 import { publishJob } from "./recruitment.mjs";
 import {
   LedgerCheck, commitLedgerApproval, effectSummary, evidenceFor, ledgerDate, ledgerQuote, ledgerTemplate, ledgerView, planLedger,
@@ -231,6 +232,15 @@ async function assistant(request, env, current, forward, profile, json, problem,
   }
   const publicLaw = publicRuleAnswer(text);
   if (publicLaw && /법령|근로기준법|채용절차법|법정|조문|제\s*\d{1,3}\s*조/u.test(text)) return json(publicLaw);
+  const kepco = kepcoPublisherReference(text);
+  if (kepco) {
+    const sources = await findCorporateSources(text);
+    if (!sources.length) return json(kepco);
+    return json({ kind: "kepco_sources", sources: sources.slice(0, 3).map((source) => ({
+      title: source.title, section: source.section, excerpt: source.text.slice(0, 380),
+      original_url: source.original_url,
+    })) });
+  }
   const key = chooseForm(forward, text);
   if (key) {
     const spec = workTemplate(forward, key);
@@ -246,15 +256,6 @@ async function assistant(request, env, current, forward, profile, json, problem,
   }
   if (publicLaw) return json(publicLaw);
   if (/규정|지급\s*기준|근거|조문|법정|대상\s*조건/u.test(text)) {
-    if (/한전|한국전력|KEPCO/u.test(text)) {
-      const sources = await findCorporateSources(text);
-      if (sources.length) {
-        return json({ kind: "kepco_sources", sources: sources.slice(0, 3).map((source) => ({
-          title: source.title, section: source.section, excerpt: source.text.slice(0, 380),
-          original_url: source.original_url,
-        })) });
-      }
-    }
     return json({ kind: "message", text: "이 질문은 회사 규정 근거 확인이 필요합니다. 팀판에서 한전 근거 데이터 연결을 확인해 주세요." });
   }
   return json({ kind: "message", text: "회의 메모, 작성할 양식 이름 또는 조회할 업무를 알려 주세요." });

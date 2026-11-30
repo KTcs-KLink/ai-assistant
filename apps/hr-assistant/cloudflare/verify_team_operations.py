@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import httpx
@@ -41,9 +42,23 @@ def verify(snapshot, origin):
                     rule = api(employee, "assistant", {"text": f"{act} 제{number}조"}).json()["rules"][0]
                     assert f"제{number}조" in rule["title"] and rule["url"].startswith("https://www.law.go.kr/")
                     articles.append(rule["title"])
-            answer = api(employee, "assistant", {"text": "한전 연차 유급휴가 규정의 기준 알려줘"}).json()
-            assert answer["kind"] == "message" and "한전" in answer["text"]
             files = read_json(APP / "server/data/public_forms/catalog.json")["files"]
+            publisher_board = files["kepco_personnel_guidelines"]["source"]
+            linked_rules = []
+            for client, question, expected in (
+                (employee, "한전 연차 유급휴가 규정의 기준 알려줘", ["취업규칙", "취업관리시행세칙"]),
+                (staff, "한전 인사 관리지침 원문", ["인사관리지침"]),
+                (employee, "한전 확인 예시 지침", []),
+            ):
+                answer = api(client, "assistant", {"text": question}).json()
+                assert answer["kind"] == "kepco_publisher_links" and "sources" not in answer
+                assert answer["publisher_url"] == publisher_board
+                assert [link["title"] for link in answer["links"]] == expected
+                for link in answer["links"]:
+                    url = urlsplit(link["url"])
+                    assert url._replace(query="").geturl() == publisher_board
+                    assert parse_qs(url.query) == {"s_word": [link["title"]], "s_field": ["ALL"]}
+                linked_rules.extend(expected)
             for key in VERIFIED:
                 expect(applicant.get(FORMS + key), 401)
                 raw = expect(employee.get(FORMS + key), 200).content
@@ -78,6 +93,7 @@ def verify(snapshot, origin):
             employee.delete(SESSION)
             staff.delete(SESSION)
     return {"origin": origin, "local_port_19022_open": before, "verified_public_law_articles": articles,
+            "verified_kepco_publisher_links": linked_rules,
             "verified_original_rule_files": list(VERIFIED), "site_received_demo_pdf": True,
             "duplicate_reception_blocked": True, "unauthorized_attachment_access_blocked": True,
             "closed_synthetic_job": closed_id}
