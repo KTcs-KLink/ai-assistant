@@ -1,0 +1,14 @@
+.sa-document-scope{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:#f6f8fc;border-top:1px solid #e2e7ef;font-size:13px;color:#415875}
+.sa-document-scope>span{min-width:0;overflow-wrap:anywhere}
+.sa-document-scope strong{margin-left:8px;color:#182c45}
+.sa-document-scope button{flex-shrink:0;padding:5px 9px;border:1px solid #d5dde8;border-radius:7px;background:#fff;color:#415875;cursor:pointer}
+.sa-document-scope button:disabled{opacity:.5;cursor:default}
+.employee-work-dialog [aria-label="PDF 규정 등록"] .employee-work-actions{margin-top:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.hr-app .pdf-rag-dialog{padding:18px 22px;display:grid;gap:16px}
+.hr-app .pdf-rag-dialog>label{display:grid;gap:8px;font-size:13px;font-weight:600}
+.hr-app .pdf-rag-dialog .employee-work-readiness{display:grid;gap:10px;padding:16px;border:1px solid #dce4ec;border-radius:10px;background:#f7f9fc}
+.hr-app .pdf-rag-dialog .employee-work-readiness p{margin:0}
+.hr-app .pdf-rag-dialog .employee-work-button{border:1px solid #ccd6df;border-radius:7px;background:#fff;color:#263e53;padding:8px 12px}
+.hr-app .pdf-rag-dialog .employee-work-primary{background:#a31835;color:#fff;border-color:#a31835}
+.hr-app .pdf-rag-dialog .employee-work-primary:hover:not(:disabled){background:#8c1830}
+@media(max-width:600px){.sa-document-scope{padding:9px 12px;font-size:12px}}

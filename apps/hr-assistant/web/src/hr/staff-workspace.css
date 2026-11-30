@@ -1,0 +1,49 @@
+.hr-staff-page {
+  margin: 0 auto;
+  max-width: 1060px;
+}
+
+.hr-staff-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hr-staff-heading h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.hr-staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+
+.hr-staff-section {
+  padding: 18px 20px;
+  border: 1px solid var(--ws-line, #dce2e8);
+  border-radius: 12px;
+  background: var(--ws-surface, #fff);
+}
+
+.hr-staff-section h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.hr-staff-section a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  color: inherit;
+}
+
+.hr-staff-section a:hover,
+.hr-staff-section a:focus-visible {
+  text-decoration: underline;
+}

@@ -1,0 +1,329 @@
+{
+  "profile": "integrated-hr-reviewed-20261119-v2",
+  "sources": 705,
+  "vector_windows": 719,
+  "form_files": [
+    {
+      "path": "server/data/public_forms/access-change.pdf",
+      "sha256": "8d4094ea1e3ecae9ed9ca6154f08fced83eab3dc5791cebf93787b818cf8a8f9",
+      "bytes": 82948
+    },
+    {
+      "path": "server/data/public_forms/acrc-recruitment-notice.pdf",
+      "sha256": "6f5861fde4d31fa61e0db3bd5a2fc8b3eea5e70559fb80cfbff6cf2922fd3b0d",
+      "bytes": 688579
+    },
+    {
+      "path": "server/data/public_forms/agri-leave-application.hwp",
+      "sha256": "b700a992e36d2b694d4ed8d99fdd749a27b05df3583e7e39233a31f107fb7d88",
+      "bytes": 32768
+    },
+    {
+      "path": "server/data/public_forms/alaska-personnel-action.pdf",
+      "sha256": "85ac3426802af7a346aaa04ec9fec5202324b4a5b32bc137fda0bd95144d7050",
+      "bytes": 431704
+    },
+    {
+      "path": "server/data/public_forms/appointment-notice.pdf",
+      "sha256": "c7a9458aa8f73176b3cd98cef44b4abe7f11f1eb02ebb7522d376b4071601d2e",
+      "bytes": 25501
+    },
+    {
+      "path": "server/data/public_forms/attendance-correction.pdf",
+      "sha256": "e4aff540c902f82efabc026ed1de58aa299b13e4dd9bedcd4bd63287cbd838b6",
+      "bytes": 78711
+    },
+    {
+      "path": "server/data/public_forms/bohun-housing-loan.pdf",
+      "sha256": "75a57e22e4eb780caa3d41ced4db0abb9e7680641f08e2f234b13ee2cfe7f589",
+      "bytes": 871751
+    },
+    {
+      "path": "server/data/public_forms/candidate-application.hwp",
+      "sha256": "03d18b23421b65de155bf2529f36168c123b1ebf20cfaface57becf0c4a62a92",
+      "bytes": 66048
+    },
+    {
+      "path": "server/data/public_forms/candidate-scoring.hwp",
+      "sha256": "69f0d0bada95f117f7dcee48b83c5a7499c26bb3f129ed0f2e0f96f0bb44d845",
+      "bytes": 36864
+    },
+    {
+      "path": "server/data/public_forms/candidate-submissions.pdf",
+      "sha256": "ff469aa3b87c6da49a3b19e380cbd9b8a5ee935125deea2a151477f19824de67",
+      "bytes": 150038
+    },
+    {
+      "path": "server/data/public_forms/condolence-application.hwp",
+      "sha256": "101050d7cab2ef22d239094601d8245094fe272eb86704b1febad1ab83279ab9",
+      "bytes": 66048
+    },
+    {
+      "path": "server/data/public_forms/cooperation-letter.pdf",
+      "sha256": "4f9f3dca96fc818056971383591b74474dc48498a231b929e49b5020d4a54c85",
+      "bytes": 114144
+    },
+    {
+      "path": "server/data/public_forms/dankook-trip-report.hwp",
+      "sha256": "c4008cf65242e994794a9e56404c5e0abadefd0df91bcd40d2c92d11f6490073",
+      "bytes": 123904
+    },
+    {
+      "path": "server/data/public_forms/domestic-travel-expense.pdf",
+      "sha256": "7f4f1d874ec04dbc3298a5b852df87d1269d644fd92f151ba9f588b88191bb0f",
+      "bytes": 310883
+    },
+    {
+      "path": "server/data/public_forms/employee-certificate-request.pdf",
+      "sha256": "926d06f3dceff0c04bb93839ad07915b12df43931ddbab9ecfabef77b42162ea",
+      "bytes": 319048
+    },
+    {
+      "path": "server/data/public_forms/entry-record.hwp",
+      "sha256": "40e1015c1c04862de062d66465c61d6d1b498be084183c50019765b9443e8c59",
+      "bytes": 16896
+    },
+    {
+      "path": "server/data/public_forms/exit-clearance.pdf",
+      "sha256": "7055a0c09488c7fad102468118d6ac6317ca2d4735055961a58bccb37b6e44e7",
+      "bytes": 119264
+    },
+    {
+      "path": "server/data/public_forms/expense_resolution.pdf",
+      "sha256": "60da4dd6931552bb1a9d7d54698a587a528d49e672f3bf2686b3b77f508e3159",
+      "bytes": 32669
+    },
+    {
+      "path": "server/data/public_forms/gist-minutes.hwp",
+      "sha256": "c5d0275ea5b98beba48c3f036b23d7d833a0efa01b31b54fa7a7dd4146ac69be",
+      "bytes": 17920
+    },
+    {
+      "path": "server/data/public_forms/handover.pdf",
+      "sha256": "b122f190f122b8d06bf82c874edc7e9ab19b3d2135e10247298897b70265e188",
+      "bytes": 32186
+    },
+    {
+      "path": "server/data/public_forms/incheon-appointment-notice.hwp",
+      "sha256": "d63bb312a5e6d4ed4f408efe12cf65c9917a1cd14f27e85232118ee69b296b36",
+      "bytes": 10752
+    },
+    {
+      "path": "server/data/public_forms/incheon-appointment-register.hwp",
+      "sha256": "7390b2b23929084adb61b026fe716788e8ea538189cf6ab98a99825d20f60fa4",
+      "bytes": 12800
+    },
+    {
+      "path": "server/data/public_forms/income-certificate-example.hwpx",
+      "sha256": "042293cb3ac7625bc64dafffdb1679a374f38f0a0e5b3c1814a5220697fe7a75",
+      "bytes": 30016
+    },
+    {
+      "path": "server/data/public_forms/insurance_acquisition.pdf",
+      "sha256": "1a6824cbea41a16b736330bafa550e31382d5882c86f5dc31b941d5294890bb8",
+      "bytes": 217609
+    },
+    {
+      "path": "server/data/public_forms/insurance_loss.pdf",
+      "sha256": "6ae09cb04a5041132f28bbcdf6194afc706cf4a7f14a66aa61ad8eb6cb60a131",
+      "bytes": 86268
+    },
+    {
+      "path": "server/data/public_forms/kepco-personnel-guidelines.hwp",
+      "sha256": "46f9e698d1891d8d5d0136d054cdd2fa2c7fc5732d78f319c22a70bf8fab7e8f",
+      "bytes": 287232
+    },
+    {
+      "path": "server/data/public_forms/kocca-internal-report.pdf",
+      "sha256": "fe3e3118da6769bb9fe713ae039ba73c365a0739f2054cc5eb82e1dba155feae",
+      "bytes": 85383
+    },
+    {
+      "path": "server/data/public_forms/meeting-result-business.hwp",
+      "sha256": "3cc2b7b258b0c44e265161f3bf1b4f37c072e486cb5828a455ed73385893417d",
+      "bytes": 440320
+    },
+    {
+      "path": "server/data/public_forms/meeting-result.hwp",
+      "sha256": "806aa522ce922b8fa969a2d7795c364f88cac0751938b41b7aa39d05df06fc6a",
+      "bytes": 22016
+    },
+    {
+      "path": "server/data/public_forms/minutes-business.hwp",
+      "sha256": "4082bd5663be0fcbe05b80fc6ee873aebf97bfd27cbc5500f15b6a941e8bcc96",
+      "bytes": 441344
+    },
+    {
+      "path": "server/data/public_forms/ndsu-onboarding.pdf",
+      "sha256": "85ac95bea188d6385bb19eb3a3abf5242f117f6dcf7891b1dd454e535e743500",
+      "bytes": 499333
+    },
+    {
+      "path": "server/data/public_forms/overtime-application.pdf",
+      "sha256": "1ae49495aed6d1e52655cdc1ee5a4339d19fc203f9eb57deca5fd218ec3052f0",
+      "bytes": 37373
+    },
+    {
+      "path": "server/data/public_forms/overtime-confirmation.pdf",
+      "sha256": "0fa46b2921e9bb3ab2e21ec9ed8c131ccaefe5ffe1e60696fa807e6579586434",
+      "bytes": 40054
+    },
+    {
+      "path": "server/data/public_forms/personnel-record-change.pdf",
+      "sha256": "55bf0fb76cc4f68a486ba006999e6d174822f5338c2ca4932705f4e7785195fd",
+      "bytes": 35766
+    },
+    {
+      "path": "server/data/public_forms/public-leave-application.pdf",
+      "sha256": "c296d5c26ad90a4a3d6e4a68f8ed6504de56935521be8127460cd2733d26361c",
+      "bytes": 50181
+    },
+    {
+      "path": "server/data/public_forms/public-trip-report.pdf",
+      "sha256": "fddc70a88262f7345824b1904993a167ba14a75082abb3ffd789e0e6cd121224",
+      "bytes": 82208
+    },
+    {
+      "path": "server/data/public_forms/purchase-requisition.pdf",
+      "sha256": "af808d123367ed6d37ed55aa34b7e7b30d1f24f1cfecce9ed38c89a15c28a428",
+      "bytes": 72458
+    },
+    {
+      "path": "server/data/public_forms/seed_hr_forms.pdf",
+      "sha256": "66729a43251c0d9bd6783ef38e192c5896693f6e8b0ce277a6d43017e2e8c1b5",
+      "bytes": 963976
+    },
+    {
+      "path": "server/data/public_forms/staff-self-evaluation.pdf",
+      "sha256": "352d7fd07c6c630c274f8267c4978a68bde9c241bb1b7ceee20dc2e77510f6f5",
+      "bytes": 254836
+    },
+    {
+      "path": "server/data/public_forms/tamucc-overtime-pay.pdf",
+      "sha256": "1d8ded4055ff57cf8081b62fd43add369b4a455562a5801ac329b5a0cb7e2501",
+      "bytes": 757998
+    },
+    {
+      "path": "server/data/public_forms/tax_deduction.pdf",
+      "sha256": "209a9004765f466df18438e7b07be70df0f70f831d9e4873ed444b857661871f",
+      "bytes": 345754
+    },
+    {
+      "path": "server/data/public_forms/training-application.xlsx",
+      "sha256": "7c6802261fb1e20b9be099ed2c2782052eb0126bf1b2f210ff1121797468467a",
+      "bytes": 20328
+    },
+    {
+      "path": "server/data/public_forms/training-open-course.pdf",
+      "sha256": "563a4c31148f770cccab88167e18ba6233d7bbf83c33adffd3baf58614091096",
+      "bytes": 265427
+    },
+    {
+      "path": "server/data/public_forms/weekly-business.hwp",
+      "sha256": "abfa8efe9268774cccf982cbe52e09f5c4ad25e931e634f7eb74d7bd7f576e21",
+      "bytes": 445440
+    },
+    {
+      "path": "server/data/public_forms/withholding-request.pdf",
+      "sha256": "e6ef039126e05a5239dc8d7c7f04a8266acc9c7885ccf4c1600aa9cd9ffeee79",
+      "bytes": 72180
+    },
+    {
+      "path": "server/data/public_forms/withholding_statement.pdf",
+      "sha256": "844a53ae235b7039807ad8380306f08225eb757015a27c7c69c23928434ae685",
+      "bytes": 536551
+    },
+    {
+      "path": "server/data/public_forms/year-end-checklist-2025.hwp",
+      "sha256": "f355c1936ab0d4976b00f3d2d2656251392f31b219e19fac5716ca97345f6136",
+      "bytes": 45568
+    },
+    {
+      "path": "server/data/memo_word_templates/meeting-result.docx",
+      "sha256": "72ac5088968d9d1803ea2ba68a3aa9f5ad20e2a98a3c3a16a9618e6254b136a7",
+      "bytes": 37850
+    },
+    {
+      "path": "server/data/memo_word_templates/minutes.docx",
+      "sha256": "465dd243bf7f8f318c1125f17d7be7a87a72b41d62a3db534e66ae723099f722",
+      "bytes": 38130
+    },
+    {
+      "path": "server/data/memo_word_templates/weekly-meeting.docx",
+      "sha256": "4bf71764a46166f12d5c905f0ff10c45dac9a12a15f8863a099504337faab1b7",
+      "bytes": 38605
+    },
+    {
+      "path": "operations/business_data/originals/attendance.hwp",
+      "sha256": "3db19438ccb1aba31f009ebe6c4f0d8c12db265b877d574f76f70b9838d24045",
+      "bytes": 39936
+    },
+    {
+      "path": "operations/business_data/originals/attendance.pdf",
+      "sha256": "457e34fc3b9bdd0ad9d8544e5bf90469833824752f8cc4770104daa40ad643c5",
+      "bytes": 34051
+    },
+    {
+      "path": "operations/business_data/originals/duty.hwp",
+      "sha256": "09743904513e3917d535e70b62849e08c4f923c4687d70ae71bd94755c884e27",
+      "bytes": 18944
+    },
+    {
+      "path": "operations/business_data/originals/duty.pdf",
+      "sha256": "35ae7bb4046e6c0987ab8df16bbfff8a3a02ad2c65ffeeb43513f8c973274181",
+      "bytes": 39165
+    },
+    {
+      "path": "operations/business_data/originals/travel.hwp",
+      "sha256": "6a94c760d813747c32946905439cf4220230dbdd41242638e772eb59a0645829",
+      "bytes": 14848
+    },
+    {
+      "path": "operations/business_data/originals/travel.pdf",
+      "sha256": "b4a444fef4286ed46b3d21d66e9f2ff85ef51b5b086ffbc660525ded57adedfa",
+      "bytes": 28633
+    },
+    {
+      "path": "operations/business_data/references/expense-general.hwpx",
+      "sha256": "31047dbcbaf21202f86dac4d5e5b541c4351c8ac9d9af1a9a1a8679f6a8130fe",
+      "bytes": 14404
+    },
+    {
+      "path": "operations/business_data/references/expense-general.pdf",
+      "sha256": "60da4dd6931552bb1a9d7d54698a587a528d49e672f3bf2686b3b77f508e3159",
+      "bytes": 32669
+    }
+  ],
+  "rag_files": [
+    {
+      "path": "outputs/klink_hr_ollama_20261111/data/manifest.json",
+      "sha256": "b75f713e891534652ca2c824dfa09b63921883388251b7bb059b2538b9c6bb97",
+      "bytes": 63009
+    },
+    {
+      "path": "outputs/klink_hr_domain_connection_20261119/data/manifest.json",
+      "sha256": "8acf2824660c423efa005ef737f53ca0254728a622a8c8d4793d17c17d623507",
+      "bytes": 2628
+    },
+    {
+      "path": "outputs/klink_hr_review_expansion_20261119/data/manifest.json",
+      "sha256": "0905540908f9a927d83d90fb49bc1338e33d3bbc3fe433ac3d0623e3ee5e4a59",
+      "bytes": 3384
+    },
+    {
+      "path": "chat/kepco_hr_full_eval_960_20261102/encode_full.py",
+      "sha256": "871169eaaa54561495fd54a21b40d192f29f72d0017ae7a512a854203c99dc5c",
+      "bytes": 48086
+    },
+    {
+      "path": "outputs/kepco_hr_full_eval_960_20261102/indexes/cpu_reference.json",
+      "sha256": "90453aae4bcf4145f0fc9dcfc41bdc92833f23536a4b70991ca7f634309329a1",
+      "bytes": 9232
+    },
+    {
+      "path": "outputs/kepco_hr_full_eval_960_20261102/indexes/cpu_reference.npy",
+      "sha256": "9cb185f41106845ee8d08f2357e54bd3f07df9950c6e62d9dfd6a7d44b4bdc0a",
+      "bytes": 12416
+    }
+  ]
+}

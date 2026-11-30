@@ -1,0 +1,4 @@
+# Permissive PDF runtime; ship licenses/pdf-runtime and operations/pdf_assets.
+pypdf==7.1.1
+pypdfium2==5.15.2
+reportlab==4.5.1

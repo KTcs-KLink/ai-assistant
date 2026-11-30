@@ -1,0 +1,39 @@
+{
+  "company_id": "public-ko-demo",
+  "company_name": "시연 회사",
+  "timezone": "Asia/Seoul",
+  "allowed_fields": ["department", "office", "first_day_agenda", "hr_contact", "last_working_day", "asset_return"],
+  "exit_notice_template": {
+    "version": "klink-exit-notice-ko-v1",
+    "subject": "{{ notice_label }}",
+    "body": "{{ employee_name }}님, 안녕하세요.\n\n퇴사일 {{ effective_date }}와 관련해 다음 내용을 안내드립니다.\n\n{{ notice_details }}\n\n감사합니다."
+  },
+  "templates": {
+    "hire": {
+      "version": "cmu-welcome-ko-20261126-v1",
+      "offset_days": -1,
+      "send_at": "09:00",
+      "subject": "{{ company_name }} {{ department }} 합류를 환영합니다",
+      "body": "{{ employee_name }}님, 안녕하세요.\n\n{{ company_name }} {{ department }}에서 함께 일하게 되어 기쁩니다. 첫 출근일인 {{ effective_date }}에 필요한 내용을 안내드립니다.\n\n- 근무 장소 {{ office }}\n- 첫날 일정 {{ first_day_agenda }}\n\n첫날 뵙겠습니다. 궁금한 점은 {{ hr_contact }}에 문의해 주세요.",
+      "public_source": {
+        "publisher": "Carnegie Mellon University Human Resources",
+        "title": "Supervisor Welcome Email Templates",
+        "url": "https://www.cmu.edu/hr/career/managers/onboarding.html",
+        "original_sha256": "f012fd3ea9a95ba8bd4378a07f371b642cb72de2868724198c3ce89caf610b3e"
+      }
+    },
+    "exit": {
+      "version": "chico-separation-ko-20261126-v1",
+      "offset_days": 0,
+      "send_at": "09:00",
+      "subject": "퇴사 안내 및 확인 사항",
+      "body": "{{ employee_name }}님, 퇴사 시 확인할 사항을 안내드립니다.\n\n- 퇴사일 {{ effective_date }}\n- 마지막 근무일 {{ last_working_day }}\n\n마지막 근무일까지 회사 자산을 반납하고 남아 있는 정산 사항을 확인해 주세요.\n- 자산 반납 안내 {{ asset_return }}\n- 문의처 {{ hr_contact }}\n\n그동안 함께해 주셔서 감사합니다.",
+      "public_source": {
+        "publisher": "Chico State Human Resources Service Center",
+        "title": "Employee Notification for Separating Employees",
+        "url": "https://www.csuchico.edu/hr/employment/separation/department-responsibility.shtml",
+        "original_sha256": "0c917e79fd29f04c550cb6283be9110590012cf0d454a158ed303f2f87427d3d"
+      }
+    }
+  }
+}

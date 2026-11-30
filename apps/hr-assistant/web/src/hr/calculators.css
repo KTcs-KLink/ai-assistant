@@ -1,0 +1,30 @@
+.hr-saas .hr-calculators-page{max-width:1120px;margin:0 auto;padding:32px;min-width:0}
+.hr-saas .hr-calculators-page>header h1{font-size:28px;font-weight:650;margin:8px 0 10px;color:var(--design-ink,#243b53)}
+.hr-saas .hr-calculators-page>header>p:last-child{color:var(--design-muted,#62758b);font-size:14px;line-height:1.8}
+.hr-saas .hr-calculator-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:28px 0}
+.hr-saas .hr-calculator-cards article{display:flex;flex-direction:column;align-items:flex-start;padding:27px;border:1px solid var(--design-line,#e0e7ef);border-radius:12px;background:var(--design-surface,#fff);min-width:0}
+.hr-saas .hr-calculator-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--design-field,#fff2f2);color:var(--design-accent-ink,#db2338);margin-bottom:18px}
+.hr-saas .hr-calculator-cards h2{font-size:19px;font-weight:650;margin-bottom:12px}
+.hr-saas .hr-calculator-cards p{font-size:14px;line-height:1.9;color:var(--design-muted,#62758b)}
+.hr-saas .hr-calculator-cards small{font-size:12px;line-height:1.8;color:var(--design-muted,#62758b);margin:18px 0 25px}
+.hr-saas .hr-calculator-cards button{margin-top:auto}
+.hr-saas .hr-calculator-notice{display:flex;align-items:flex-start;gap:13px;padding:20px;border:1px solid var(--design-line,#e0e7ef);border-radius:10px;background:var(--design-surface,#fff)}
+.hr-saas .hr-calculator-notice>svg{flex-shrink:0;color:var(--design-accent-ink,#db2338);margin-top:2px}
+.hr-saas .hr-calculator-notice strong{font-size:14px}
+.hr-saas .hr-calculator-notice p{font-size:13px;line-height:1.9;color:var(--design-muted,#62758b);margin-top:7px}
+.hr-saas .hr-calculator-back{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--design-accent-ink,#ba2335);margin-top:23px}
+.hr-saas .hr-calculator-buttons{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 10px}
+.hr-saas .hr-calculator-buttons button{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid var(--design-line,#dce4ec);border-radius:7px;background:var(--design-surface,#fff);font-size:12px;color:var(--design-ink,#334b63)}
+.hr-saas .hr-calculator-buttons button:hover{border-color:var(--design-accent-ink,#d52338);color:var(--design-accent-ink,#d52338)}
+.hr-saas .hr-calculator-buttons button:disabled{opacity:.5;cursor:not-allowed}
+.hr-saas .sa-send{flex-shrink:0;white-space:nowrap}
+.hr-saas .ws-dialog.hr-calculator-modal{width:1120px;height:calc(100dvh - 48px);max-height:960px;overflow:hidden}
+.hr-saas .ws-dialog.hr-calculator-modal[open]{display:flex;flex-direction:column}
+.hr-saas .hr-calculator-modal>header{flex-shrink:0}
+.hr-saas .hr-calculator-frame{flex:1;min-height:0;overflow:hidden;position:relative}
+.hr-saas .hr-calculator-loading{position:absolute;inset:0;display:grid;place-items:center;background:var(--design-surface,#fff);color:var(--design-muted,#62758b);font-size:13px;z-index:1}
+.hr-saas .hr-calculator-frame iframe{width:100%;height:100%;border:0;display:block;background:#f7f9fc}
+.hr-saas .hr-calculator-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--design-line,#e0e7ef);font-size:11px;line-height:1.8;flex-shrink:0;color:var(--design-muted,#62758b)}
+.hr-saas .hr-calculator-footer a{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--design-accent-ink,#ba2335)}
+@media(max-width:650px){.hr-saas .hr-calculators-page{padding:22px 16px}.hr-saas .hr-calculators-page>header h1{font-size:23px}.hr-saas .hr-calculator-cards{grid-template-columns:minmax(0,1fr);gap:14px;margin:20px 0}.hr-saas .hr-calculator-cards article{padding:22px}.hr-saas .hr-calculator-footer{align-items:flex-start;flex-direction:column;gap:4px;padding:10px 14px}.hr-saas .ws-dialog.hr-calculator-modal{max-width:calc(100vw - 16px);height:calc(100dvh - 20px)}.hr-saas .hr-calculator-buttons button{font-size:11px;padding:8px}}
+@media(max-width:620px){.hr-saas .sa-page-header .ws-primary{flex-shrink:0;white-space:nowrap}.hr-saas .sa-page-header .ws-primary>span{display:none}}

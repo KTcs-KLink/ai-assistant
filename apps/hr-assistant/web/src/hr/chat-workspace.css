@@ -1,0 +1,55 @@
+.chat-workspace-result {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.chat-workspace-result h3,
+.chat-workspace-result h4 {
+  margin: 0 0 8px;
+}
+
+.chat-workspace-result > section + section {
+  margin-top: 14px;
+}
+
+.chat-workspace-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+
+.chat-workspace-buttons button {
+  border: 1px solid #d7dce4;
+  border-radius: 8px;
+  background: #fff;
+  color: #253247;
+  padding: 7px 10px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chat-workspace-buttons button:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.chat-workspace-content > .ops-app {
+  min-height: 0;
+  padding: 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.chat-workspace-content .bw-module {
+  padding: 0;
+}
+
+.chat-workspace-content :is(.bw-reports, .bw-picker, .bw-template-grid, .emp-home-grid, .hr-status-overview, .dr-layout) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.chat-workspace-content :is(.bw-stats, .bw-fields-grid) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
