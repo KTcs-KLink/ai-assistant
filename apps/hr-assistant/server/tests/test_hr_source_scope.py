@@ -180,3 +180,16 @@ def test_held_specialist_document_is_not_replaced_by_another_rule_or_sent_to_gpt
     result=hr_answer.generate('단시간근로자 운영지침의 근무시간은?')
     assert result['validation']=='NAMED_SOURCE_HELD_NO_SUBSTITUTE_OR_GENERATION'
     assert result['review_search_available'] and not result['provider_calls'] and not result['paragraphs']
+
+
+def test_portable_originals_use_only_the_configured_directory(tmp_path, monkeypatch):
+    from server.hr_paths import original_source_path
+
+    recorded = 'C:/old-machine/old-folder/policy.PDF'
+    digest = 'a' * 64
+    monkeypatch.delenv('KLINK_HR_ORIGINALS_DIR', raising=False)
+    assert original_source_path(recorded, digest) == Path(recorded)
+    monkeypatch.setenv('KLINK_HR_ORIGINALS_DIR', str(tmp_path))
+    assert original_source_path(recorded, digest) == (tmp_path / (digest + '.pdf')).resolve()
+    with pytest.raises(ValueError, match='digest'):
+        original_source_path(recorded, '../escape')

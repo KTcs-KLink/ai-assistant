@@ -14,7 +14,7 @@ import httpx
 
 from . import store
 
-from server.hr_paths import WORKSPACE
+from server.hr_paths import WORKSPACE, original_source_path
 EXPANSION = WORKSPACE / "outputs/klink_hr_source_expansion_20261107"
 CORPUS = WORKSPACE / "outputs/kepco_hr_full_20261102/data"
 NORMALIZED = WORKSPACE / "outputs/kepco_parsed_normalized_20261025"
@@ -175,7 +175,7 @@ def run_job(job_id, kind, ids):
                     return
                 origin = data["mapping"][doc["id"]]
                 expected = data["manifest"]["documents"][doc["id"]]
-                original = Path(origin["original_local_path"]).resolve()
+                original = original_source_path(origin["original_local_path"],expected["source_sha256"]).resolve()
                 normal = (NORMALIZED / "normalized_text" / (doc["id"] + ".txt")).resolve()
                 # Original attachments were preserved in an earlier checkout.
                 # Read only the exact paths in hash-pinned metadata, and verify

@@ -40,3 +40,15 @@ macOS와 Linux에서는 `.venv/bin/python`을 사용합니다. 실행이 끝나�
 - K:LINK 자체 양식의 항목과 출력 로직은 `server/hr_work_catalog.py`, `operations/business_catalog.py`, `server/hr_form_style.py`에 있습니다. 외부 기관 양식은 `demo-data/release-assets.json`에 파일명과 지문이 있습니다. 사용 권한이 있는 같은 배치의 58개 파일을 기존과 같은 디렉터리 구조로 확보한 후 `python scripts/install_reviewed_forms.py <자료_폴더>`를 실행하면 지문 검사를 거쳐 연결합니다.
 - RAG는 `integrated-hr-reviewed-20261119-v2` 기준으로 근거 705건과 검색 구간 719개를 사용합니다. `demo-data/release-assets.json`의 색인 목록과 인코더 기준 파일을 확인한 뒤, 각 목록에 연결된 자료 묶음과 원문을 승인된 작업 폴더에 배치합니다. 의미 검색에는 해당 버전의 BAAI/bge-m3와 검증된 검색 인코더가 필요합니다. 이미 준비된 인코더의 로컬 포트를 `--encoder-port`로 지정하거나 `KLINK_HR_ENCODER_PYTHON`으로 검증 환경의 Python 경로를 지정할 수 있습니다.
 - 별도 포트에서 두 역할을 표시하려면 통합 실행 전에 `KLINK_HR_SEPARATE_PORTAL_LOGINS=1`을 설정합니다. 기존 시연 DB를 재사용하는 경우 통합 실행의 `--state-root`에 그 시연 상태 폴더의 상위 디렉터리를 지정합니다.
+
+### 팀 복제본에서 동일 구동
+
+1. 팀 Git의 이 브랜치를 새로 받은 뒤 위의 Python 패키지 설치와 화면 빌드까지 진행합니다.
+2. 사용 권한이 확인된 자료 묶음을 풀어 같은 상위 폴더에 `forms/`와 `rag/`가 있도록 둡니다. 규정 원본은 `rag/source-originals/`의 `<sha256>.<확장자>` 파일에서 찾고, 원본의 지문도 확인합니다.
+3. 권한 있는 사람이 제공한 모델 설정 파일을 준비합니다. 팀 시연을 위한 가상 직원·근태·급여·입사자 기록과 로그인은 실행할 때 각자의 컴퓨터에 생성됩니다.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/launch_team_demo.py --assets <풀어놓은-자료-폴더> --model-env-file <개인-모델-설정-파일>
+```
+
+기존에 검증된 BGE-M3 인코더가 8841에서 실행 중이면 그대로 연결합니다. 새 인코더를 시작할 때는 `--encoder-python`으로 승인된 인코더 실행 환경을 지정합니다. 시연 화면은 [이 PC의 18890](http://127.0.0.1:18890/hr/assistant)에서 열리고, 입사 안내는 시연 모드로 동작합니다. 각 환경의 DB와 접속 키는 실행한 컴퓨터에 생성됩니다.

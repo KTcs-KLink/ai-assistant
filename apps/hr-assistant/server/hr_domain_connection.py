@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 import hashlib,json,os,re,sqlite3
 
-from .hr_paths import WORKSPACE
+from .hr_paths import WORKSPACE, original_source_path
 OUT=WORKSPACE/'outputs/klink_hr_domain_connection_20261119'
 DATA=OUT/'data'
 PROFILE='integrated-hr-domain-20261119-v1'
@@ -33,7 +33,7 @@ def originals(proof_stamp,metadata_stamp):
         doc=documents[uid]
         if doc['unit_file_sha256']!=proof['original_sha256'] or doc['normalized_text_sha256']!=proof['normalized_sha256']:
             raise ValueError('DOMAIN_ORIGINAL_METADATA_CHANGED')
-        result.extend([(Path(doc['original_local_path']),proof['original_sha256']),
+        result.extend([(original_source_path(doc['original_local_path'],proof['original_sha256']),proof['original_sha256']),
             (hr_source_scope.NORMALIZED/f'{uid}.txt',proof['normalized_sha256'])])
     return tuple(result)
 

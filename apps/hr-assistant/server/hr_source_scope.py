@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from .hr_paths import WORKSPACE
+from .hr_paths import WORKSPACE, original_source_path
 SOURCE = WORKSPACE/'outputs/kepco_hr_full_20261102'
 NORMALIZED_ROOT = WORKSPACE/'outputs/kepco_parsed_normalized_20261025'
 NORMALIZED = NORMALIZED_ROOT/'normalized_text'
@@ -72,7 +72,8 @@ def _checked_inputs(stamps):
     paths = []
     for uid, doc in manifest['documents'].items():
         origin = originals[uid]
-        raw, norm = Path(origin['original_local_path']), NORMALIZED/f'{uid}.txt'
+        raw = original_source_path(origin['original_local_path'],doc['source_sha256'])
+        norm = NORMALIZED/f'{uid}.txt'
         if (doc.get('errors') or doc['source_sha256'] != origin['unit_file_sha256']
                 or doc['normalized_sha256'] != origin['normalized_text_sha256']):
             raise ValueError('원본 문서의 검증 상태를 확인해야 해요.')
