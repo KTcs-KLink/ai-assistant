@@ -25,14 +25,12 @@ function needsReview(result) {
   return result.confidence < 65 || mixedUnits.test(result.text);
 }
 
-export async function readPhoto(file, progress) {
-  validatePhoto(file);
-  const api = await tesseract();
+async function recognize(api, file, progress, detailed = false) {
   const worker = await api.createWorker(["kor", "eng"], 1, {
     workerPath: "/ocr/worker.min.js",
     corePath: "/ocr/core",
-    langPath: "/ocr/lang",
-    cachePath: "klink-ocr-v2",
+    langPath: detailed ? "/ocr/lang/detailed" : "/ocr/lang",
+    cachePath: detailed ? "klink-ocr-v2" : "klink-ocr-compact-v1",
     workerBlobURL: false,
     logger(message) {
       if (message.status === "recognizing text") progress(Math.round(message.progress * 100));
@@ -56,10 +54,21 @@ export async function readPhoto(file, progress) {
         photo.close();
       }
     }
-    const text = data.text.trim();
-    if (!text) throw new Error("사진에서 읽을 글자를 찾지 못했어요. 더 선명한 사진을 보내 주세요.");
-    return { text, needsReview: needsReview(data) };
+    return data;
   } finally {
     await worker.terminate();
   }
+}
+
+export async function readPhoto(file, progress) {
+  validatePhoto(file);
+  const api = await tesseract();
+  let data = await recognize(api, file, progress);
+  if (needsReview(data) && data.text.trim()) {
+    const detailed = await recognize(api, file, progress, true).catch(() => null);
+    if (detailed && !needsReview(detailed) && detailed.text.length >= data.text.length * 0.8) data = detailed;
+  }
+  const text = data.text.trim();
+  if (!text) throw new Error("사진에서 읽을 글자를 찾지 못했어요. 더 선명한 사진을 보내 주세요.");
+  return { text, needsReview: needsReview(data) };
 }

@@ -15,6 +15,7 @@ RELEASES = {
     "tesseract.js": "6.0.1",
     "tesseract.js-core": "6.0.0",
     "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/kor": "1.0.0",
 }
 KOREAN_MODEL = "e12c65a915945e4c28e237a9b52bc4a8f39a0cec"
 MODEL_FILES = {
@@ -55,7 +56,9 @@ def stage_ocr(dependencies, snapshot):
     for filename in ("tesseract-core.wasm.js", "tesseract-core-simd.wasm.js",
                      "tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js"):
         files["core/" + filename] = modules / "tesseract.js-core" / filename
-    files["lang/eng.traineddata.gz"] = modules / "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz"
+    for language in ("kor", "eng"):
+        files[f"lang/{language}.traineddata.gz"] = modules / f"@tesseract.js-data/{language}/4.0.0_best_int/{language}.traineddata.gz"
+    files["lang/detailed/eng.traineddata.gz"] = files["lang/eng.traineddata.gz"]
     files["LICENSE-TESSERACT-JS.txt"] = modules / "tesseract.js/LICENSE.md"
     files["LICENSE-TESSERACT-CORE.txt"] = modules / "tesseract.js-core/LICENSE"
     files["TESSDATA-README.txt"] = modules / "@tesseract.js-data/eng/README.md"
@@ -66,7 +69,7 @@ def stage_ocr(dependencies, snapshot):
     cache = dependencies.resolve() / "tessdata-best" / KOREAN_MODEL
     korean = model_file(cache, "kor.traineddata")
     license_text = model_file(cache, "LICENSE")
-    (directory / "assets/ocr/lang/kor.traineddata.gz").write_bytes(gzip.compress(korean, compresslevel=6, mtime=0))
+    (directory / "assets/ocr/lang/detailed/kor.traineddata.gz").write_bytes(gzip.compress(korean, compresslevel=6, mtime=0))
     (directory / "assets/ocr/LICENSE-TESSDATA-BEST.txt").write_bytes(license_text)
     return len(files) + 2
 
