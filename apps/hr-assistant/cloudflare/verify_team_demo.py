@@ -43,9 +43,11 @@ def verify(snapshot):
     with httpx.Client(**config) as user, httpx.Client(**config) as staff:
         home = expect(user.get("/", follow_redirects=True), 200)
         assert "K:LINK 팀 포털" in home.text and 'id="login"' not in home.text
-        assert "https://klink-work-campus.skkuaws0229.chatgpt.site/?view=board" in home.text
+        campus = "https://klink-work-campus.skkuaws0229.chatgpt.site/?view=campus"
+        assert campus in home.text and ">3D 온보딩</a>" in home.text
         hr = expect(user.get("/hr", follow_redirects=True), 200)
         assert 'id="login"' in hr.text and "복지 검토 요청" in hr.text
+        assert campus in hr.text and ">3D 온보딩</a>" in hr.text
         expect(user.get("/cloud-demo.js"), 200)
         expect(user.get("/cloud-demo.css"), 200)
         health = expect(user.get("/api/unified/health"), 200).json()
