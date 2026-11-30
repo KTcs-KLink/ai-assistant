@@ -1,7 +1,20 @@
 :root { color-scheme: light; color: #17293d; background: #eef2f6; font: 16px/1.5 system-ui, sans-serif; }
 body { margin: 0; }
 main { margin: 2.5rem auto; width: min(1100px, calc(100% - 2rem)); }
-header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1rem; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1rem; }
+.portal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.portal-actions .campus-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 .9rem;
+  border-radius: 7px;
+  background: #174f78;
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.portal-actions .campus-link:hover { background: #133e5e; }
 h1, h2 { margin: 0; line-height: 1.3; }
 h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
 h2 { font-size: 1.1rem; margin-bottom: 1rem; }

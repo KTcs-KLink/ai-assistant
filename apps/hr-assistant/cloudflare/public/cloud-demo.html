@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>K:LINK | Workers 팀 시연</title>
+  <title>K:LINK 팀 포털</title>
   <link rel="stylesheet" href="/cloud-demo.css">
   <script type="module" src="/cloud-demo.js"></script>
 </head>
@@ -12,10 +12,14 @@
 <main>
   <header>
     <div>
-      <h1>K:LINK 인사 업무</h1>
-      <p>Cloudflare Workers 시연</p>
+      <h1>K:LINK 팀 포털</h1>
+      <p>인사 업무 시연</p>
     </div>
-    <button id="logout" hidden>로그아웃</button>
+    <nav class="portal-actions" aria-label="팀 포털 바로가기">
+      <a class="campus-link" href="https://klink-work-campus.skkuaws0229.chatgpt.site/?view=board"
+        target="_blank" rel="noopener noreferrer">실무 캠퍼스</a>
+      <button id="logout" hidden>로그아웃</button>
+    </nav>
   </header>
   <p id="message" role="status"></p>
   <section id="sign-in">
