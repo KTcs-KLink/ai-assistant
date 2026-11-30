@@ -1,0 +1,119 @@
+"""Verify the Cloudflare HTTPS demo without an origin server."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+import json
+from pathlib import Path
+import socket
+
+import httpx
+
+from prepare_local import APP, publisher_keys, read_json
+
+
+TEAM = "/api/team-demo"
+SESSION = "/api/benefits/session"
+FORMS = "/api/benefits/hr/work/public-forms/"
+
+
+def expect(response, status):
+    if response.status_code != status:
+        raise RuntimeError(f"{response.request.method} {response.request.url.path}: "
+                           f"expected {status}, got {response.status_code}")
+    return response
+
+
+def local_worker_running():
+    with socket.socket() as sock:
+        sock.settimeout(1)
+        return sock.connect_ex(("127.0.0.1", 19017)) == 0
+
+
+def verify(snapshot):
+    configuration = read_json(snapshot / "wrangler.json")
+    assert configuration["vars"]["KLINK_RUNTIME_SCOPE"] == "TEAM_CLOUD_DEMO"
+    host = configuration["vars"]["KLINK_TEAM_HOST"]
+    assert host.endswith(".workers.dev")
+    origin = "https://" + host
+    local_before = local_worker_running()
+    accounts = {account["role"]: account for account in read_json(snapshot / "local-accounts.json")}
+    config = dict(base_url=origin, headers={"Origin": origin}, trust_env=False, timeout=25)
+    with httpx.Client(**config) as user, httpx.Client(**config) as staff:
+        home = expect(user.get("/", follow_redirects=True), 200)
+        assert "Workers 시연" in home.text and "복지 검토 요청" in home.text
+        expect(user.get("/cloud-demo.js"), 200)
+        expect(user.get("/cloud-demo.css"), 200)
+        health = expect(user.get("/api/unified/health"), 200).json()
+        assert health["runtime"] == "cloudflare-worker" and not health["full_parity_verified"]
+        expect(user.get(TEAM + "/forms"), 401)
+        expect(user.get(FORMS + "handover"), 401)
+        for role, client in (("employee", user), ("hr_staff", staff)):
+            account = accounts[role]
+            login = expect(client.post(SESSION + "/personal-login",
+                                       json={key: account[key] for key in ("username", "password")}), 200)
+            assert login.json()["portal_role"] == role
+            assert "httponly" in login.headers["set-cookie"].lower()
+            assert "secure" in login.headers["set-cookie"].lower()
+        try:
+            expected_files = read_json(APP / "server/data/public_forms/catalog.json")["files"]
+            form_items = expect(user.get(TEAM + "/forms"), 200).json()["items"]
+            links = [row for row in form_items if row["kind"] == "publisher_original"]
+            pages = [row for row in form_items if row["kind"] == "publisher_page"]
+            assert len(links) == len(publisher_keys()) == health["forms"] == 27
+            assert len(pages) == health["publisher_pages"]
+
+            def source_link(key):
+                response = expect(user.get(FORMS + key), 307)
+                return response.headers.get("location") == expected_files[key]["source"]
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                assert all(pool.map(source_link, publisher_keys()))
+            for row in pages:
+                key = row["path"].rsplit("/", 1)[-1]
+                target = expect(user.get(row["path"]), 307).headers["location"]
+                assert target == expected_files[key]["source"] + "#page=" + row["page_label"].split(",")[0]
+            with httpx.Client(trust_env=False, follow_redirects=True, timeout=15) as publisher:
+                raw = expect(publisher.get(expected_files["handover"]["source"]), 200).content
+                assert sha256(raw).hexdigest() == expected_files["handover"]["sha256"]
+            result = expect(user.post(TEAM + "/work-allowance", json={
+                "wage": "20000", "kind": "workday", "actual": 600, "overtime": 120, "night": 0, "verified": True,
+            }), 200).json()
+            assert result["reference_total_krw"] == 60000 and not result["payment_confirmed"]
+
+            case = {"program": "Workers 시연 복지 검토", "reason": "시연 접수와 승인 상태 확인"}
+            expect(user.post(TEAM + "/welfare", json={**case, "confirmed": False}), 422)
+            item = expect(user.post(TEAM + "/welfare", json={**case, "confirmed": True}), 201).json()
+            url = TEAM + "/welfare/" + item["id"]
+            expect(user.post(url, json={"confirmed": True}), 403)
+            expect(staff.post(url, json={"confirmed": True}), 200)
+            rows = expect(user.get(TEAM + "/welfare"), 200).json()["items"]
+            assert any(row["id"] == item["id"] and row["status"] == "approved" for row in rows)
+            expect(user.get(TEAM + "/onboarding"), 403)
+            mail = expect(staff.get(TEAM + "/onboarding"), 200).json()
+            assert mail["mode"] == "preview" and mail["sent"] == 0 and len(mail["items"]) == health["onboarding"] == 10
+            assert all("첫 출근" in row["body"] and row["recipient"].endswith(".test") for row in mail["items"])
+        finally:
+            user.delete(SESSION)
+            staff.delete(SESSION)
+    return {
+        "origin": origin, "runtime": health["runtime"], "full_8890_parity": False,
+        "local_worker_running_before_test": local_before,
+        "local_worker_running_after_test": local_worker_running(),
+        "https_portal": True, "roles": ["employee", "hr_staff"], "owner_and_staff_controls": True,
+        "welfare_submitted_approved_and_visible": True,
+        "statute_allowance_reference_krw": 60000, "publisher_original_links": len(links),
+        "matched_publisher_page_links": len(pages),
+        "representative_original_digest_match": True,
+        "onboarding_mail_previews": len(mail["items"]), "real_emails_sent": mail["sent"],
+        "kepco_rag_connected": False, "remaining_original_files_connected": False,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=Path)
+    args = parser.parse_args()
+    output = json.dumps(verify(args.snapshot), ensure_ascii=False, indent=2) + "\n"
+    (args.snapshot / "cloud-verification.json").write_text(output, encoding="utf-8")
+    print(output)

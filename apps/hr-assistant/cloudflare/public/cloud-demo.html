@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>K:LINK | Workers 팀 시연</title>
+  <link rel="stylesheet" href="/cloud-demo.css">
+  <script type="module" src="/cloud-demo.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>K:LINK 인사 업무</h1>
+      <p>Cloudflare Workers 시연</p>
+    </div>
+    <button id="logout" hidden>로그아웃</button>
+  </header>
+  <p id="message" role="status"></p>
+  <section id="sign-in">
+    <h2>시연 로그인</h2>
+    <form id="login">
+      <label>계정<select name="username"><option value="hr.b">일반 사용자</option><option value="hr.a">인사담당자</option></select></label>
+      <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+      <button>로그인</button>
+    </form>
+  </section>
+  <div id="portal" hidden>
+    <p id="role"></p>
+    <div class="grid">
+      <section>
+        <h2>복지 검토 요청</h2>
+        <p>시연용 제도명과 사유를 입력해 주세요.</p>
+        <form id="welfare">
+          <label>제도명<input name="program" required maxlength="80"></label>
+          <label>시연 신청 사유<input name="reason" required maxlength="300"></label>
+          <button>입력 내용 확인</button>
+        </form>
+        <ul id="requests"></ul>
+      </section>
+      <section>
+        <h2>연장·휴일·야간 수당 참고 계산</h2>
+        <form id="allowance">
+          <label>통상시급<input name="wage" type="number" min="0.01" step="0.01" required></label>
+          <label>근무일 구분<select name="kind"><option value="workday">통상 근무일</option><option value="holiday">휴일</option></select></label>
+          <label>실근무 시간(분)<input name="actual" type="number" min="1" max="1440" required></label>
+          <label>인정 연장 시간(분)<input name="overtime" type="number" min="0" max="1440" value="0" required></label>
+          <label>야간 시간(분)<input name="night" type="number" min="0" max="480" value="0" required></label>
+          <label class="check"><input type="checkbox" name="verified" required>시급과 근무시간을 확인했습니다.</label>
+          <button>계산</button>
+        </form>
+        <output id="calculation" aria-live="polite"></output>
+        <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1025590459" target="_blank" rel="noreferrer">근로기준법 제56조</a>
+      </section>
+      <section>
+        <h2>게시기관 양식</h2>
+        <ul id="forms"></ul>
+      </section>
+      <section id="onboarding" hidden>
+        <h2>입사 안내 메일 미리보기</h2>
+        <div id="mail"></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
