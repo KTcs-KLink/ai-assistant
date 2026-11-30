@@ -191,6 +191,16 @@ function draw(result, item) {
     }
     return;
   }
+  if (result.kind === "kepco_sources") {
+    put(area, "h3", "한전 규정 원문 근거");
+    for (const source of result.sources) {
+      put(area, "p", source.title + " · " + source.section);
+      put(area, "blockquote", source.excerpt);
+      const original = put(area, "a", "원문 내려받기");
+      original.href = source.original_url;
+    }
+    return;
+  }
   if (result.kind === "onboarding_choices") {
     onboardingChoices(area, result.choices);
     return;
@@ -424,9 +434,29 @@ function mailList(result) {
   }
 }
 
-function jobsList(items) {
+function jobsList(items, inbox) {
   const area = el("job-reception-items");
   area.replaceChildren();
+  if (inbox.configured) {
+    put(area, "p", "시연 이메일 접수 주소 " + inbox.address);
+    if (inbox.run?.last_scheduled_finished) {
+      const date = new Date(inbox.run.last_scheduled_finished * 1000);
+      put(area, "p", "마지막 자동 확인 " + date.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" }));
+    }
+    if (inbox.can_poll) {
+      button(area, "지금 채용 이메일 확인", async () => {
+        const result = await json("recruitment/inbox/poll", "POST", { confirmed: true });
+        await refresh();
+        if (result.busy) {
+          el("message").textContent = "자동 확인이 진행 중입니다.";
+        } else if (!["checked", "no_open_jobs"].includes(result.outcome)) {
+          throw new Error("수신함 확인을 마치지 못했습니다. 잠시 후 다시 확인해 주세요.");
+        } else {
+          el("message").textContent = "새 이메일 접수 " + result.received + "건";
+        }
+      });
+    }
+  }
   if (!items.length) put(area, "p", "열거나 마감한 시연 공고가 없습니다.");
   for (const item of items) {
     const details = put(area, "details", "");
@@ -436,6 +466,14 @@ function jobsList(items) {
       link.href = item.path;
       link.target = "_blank";
       link.rel = "noreferrer";
+      if (inbox.configured) {
+        const email = put(details, "details", "");
+        put(email, "summary", "이 공고의 시연 이메일 제출 방법");
+        put(email, "p", "보낼 주소 " + inbox.address);
+        put(email, "p", "메일 제목 KLINK-APPLY " + item.id);
+        put(email, "pre", "시연 이름: 가상 지원자\n시연 이메일: candidate@example.test");
+        put(email, "p", "시연 지원서 PDF를 첨부해 주세요.");
+      }
       button(details, "시연 접수 마감", async () => {
         if (!confirm(item.title + " 시연 접수를 마감할까요?")) return;
         await json("recruitment/" + item.id + "/close", "POST", { confirmed: true });
@@ -448,7 +486,8 @@ function jobsList(items) {
       files.replaceChildren();
       if (!result.items.length) put(files, "li", "접수된 시연 지원서가 없습니다.");
       for (const record of result.items) {
-        const li = put(files, "li", record.display_name + " · " + record.email + " · ");
+        const li = put(files, "li", record.display_name + " · " + record.email + " · " +
+          (record.channel === "gmail" ? "이메일 접수" : "홈페이지 접수") + " · ");
         const download = put(li, "a", record.filename);
         download.href = record.path;
       }
@@ -459,14 +498,15 @@ function jobsList(items) {
 async function refresh() {
   const at = context;
   const staff = accountRole === "hr_staff";
-  const [own, review, mail, jobs] = await Promise.all([
+  const [own, review, mail, jobs, inbox] = await Promise.all([
     json("work-items"), staff ? json("review-queue") : null, json("mail"), staff ? json("recruitment") : null,
+    staff ? json("recruitment/inbox") : null,
   ]);
   if (at !== context) return;
   documentList(el("document-items"), own.items, false);
   if (staff) {
     documentList(el("review-items"), review.items, true);
-    jobsList(jobs.items);
+    jobsList(jobs.items, inbox);
   }
   mailList(mail);
 }

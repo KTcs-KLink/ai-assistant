@@ -61,15 +61,27 @@ def verify(snapshot):
             links = [row for row in form_items if row["kind"] == "publisher_original"]
             pages = [row for row in form_items if row["kind"] == "publisher_page"]
             verified_files = [row for row in form_items if row["kind"] == "verified_rule_file"]
-            assert len(links) == len(publisher_keys()) == health["forms"] == 27
-            assert len(pages) + len(verified_files) == health["publisher_pages"]
+            catalog_links = [row for row in form_items if row["kind"] == "publisher_catalog"]
+            authorized_files = {row["path"].rsplit("/", 1)[-1]: row
+                                for row in form_items if row["kind"] == "authorized_file"}
+            assert len(links) + len(publisher_keys() & authorized_files.keys()) == health["forms"] == 27
+            assert len(authorized_files) == health["additional_original_files"]
+            catalogs = {"minutes_business": "회의록(기본서식)", "meeting_result_business": "회의결과보고서",
+                        "weekly_business": "주간 업무실적 보고서"}
+            assert {row["title"]: row["path"] for row in catalog_links} == {
+                title: expected_files[key]["source"] for key, title in catalogs.items() if key not in authorized_files
+            }
+            evidence = expect(user.get("/api/benefits/hr/evidence", params={"q": "연차"}), 200).json()
+            assert evidence["mode"] == "AUTHORIZED_KEPCO_EVIDENCE"
+            if not health["kepco_source_documents"]:
+                assert evidence["sources"] == []
 
             def source_link(key):
                 response = expect(user.get(FORMS + key), 307)
                 return response.headers.get("location") == expected_files[key]["source"]
 
             with ThreadPoolExecutor(max_workers=6) as pool:
-                assert all(pool.map(source_link, publisher_keys()))
+                assert all(pool.map(source_link, publisher_keys() - authorized_files.keys()))
             for row in pages:
                 key = row["path"].rsplit("/", 1)[-1]
                 target = expect(user.get(row["path"]), 307).headers["location"]
@@ -79,6 +91,10 @@ def verify(snapshot):
                 raw = expect(user.get(row["path"]), 200).content
                 assert sha256(raw).hexdigest() == expected_files[key]["sha256"]
                 assert expect(user.get(row["publisher_path"]), 307).headers["location"].startswith(expected_files[key]["source"] + "#page=")
+            for key, row in authorized_files.items():
+                raw = expect(user.get(row["path"]), 200).content
+                assert sha256(raw).hexdigest() == expected_files[key]["sha256"]
+                assert row["publisher_path"] == expected_files[key]["source"]
             with httpx.Client(trust_env=False, follow_redirects=True, timeout=15) as publisher:
                 raw = expect(publisher.get(expected_files["handover"]["source"]), 200).content
                 assert sha256(raw).hexdigest() == expected_files["handover"]["sha256"]
@@ -110,10 +126,12 @@ def verify(snapshot):
         "welfare_submitted_approved_and_visible": True,
         "statute_allowance_reference_krw": 60000, "publisher_original_links": len(links),
         "matched_publisher_page_links": len(pages),
+        "publisher_catalog_links": len(catalog_links),
         "verified_statutory_form_files": len(verified_files),
         "representative_original_digest_match": True,
         "onboarding_mail_previews": len(mail["items"]), "real_emails_sent": mail["sent"],
-        "kepco_rag_connected": False, "remaining_original_files_connected": False,
+        "authorized_kepco_source_documents": health["kepco_source_documents"],
+        "additional_original_files_verified": len(authorized_files),
     }
 
 

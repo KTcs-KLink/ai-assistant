@@ -2,6 +2,7 @@ import { teamDemo } from "./team_demo.mjs";
 import { portalApi } from "./portal_api.mjs";
 import { mailPortal } from "./mail_portal.mjs";
 import { publicRecruitment, recruitmentStaff } from "./recruitment.mjs";
+import { intakeConfig, pollRecruitmentInbox, recruitmentInbox } from "./recruitment_inbox.mjs";
 
 const SESSION = "/api/benefits/session";
 const HR = "/api/benefits/hr";
@@ -173,27 +174,31 @@ async function checkedSource(row) {
   };
 }
 
-async function search(env, query) {
+async function search(env, query, teamOnly = false) {
   const heading = query?.normalize("NFKC").match(/[0-9a-z가-힣]{2,}/gi) ?? [];
+  const general = new Set(["한전", "한국전력", "한국전력공사", "규정", "근거", "알려줘", "있나요", "kepco"]);
   const words = [...new Set(heading.flatMap((word) => {
     const stem = word.replace(/(?:인가요|인가|에서는|에서|에게|으로|만큼|은|는|이|가|을|를|에)$/u, "");
     return stem.length >= 2 ? [stem, word] : [word];
-  }))].slice(0, 10);
+  }))].filter((word) => !teamOnly || !general.has(word.toLowerCase())).slice(0, 10);
   if (!words.length) return [];
+  const authorization = teamOnly
+    ? " AND EXISTS (SELECT 1 FROM team_authorized_sources a WHERE a.sha256=s.source_file_sha256)"
+    : "";
   const indexed = words.filter((word) => word.length >= 3);
   let candidates = [];
   if (indexed.length) {
     const expression = indexed.map((word) => '"' + word + '"').join(" OR ");
     ({ results: candidates } = await env.DB.prepare(
     "SELECT s.*, bm25(hr_source_search,0, 6, 1) AS score FROM hr_source_search " +
-    "JOIN hr_sources s ON s.id=hr_source_search.id WHERE hr_source_search MATCH ? ORDER BY score,s.id LIMIT 5",
+    "JOIN hr_sources s ON s.id=hr_source_search.id WHERE hr_source_search MATCH ?" + authorization + " ORDER BY score,s.id LIMIT 5",
     ).bind(expression).all());
   }
   if (!candidates.length) {
     const [first] = words;
     const wildcard = "%" + first + "%";
     ({ results: candidates } = await env.DB.prepare(
-      "SELECT * FROM hr_sources WHERE title LIKE ? OR section LIKE ? OR body LIKE ? " +
+      "SELECT s.* FROM hr_sources s WHERE (title LIKE ? OR section LIKE ? OR body LIKE ?)" + authorization + " " +
       "ORDER BY CASE WHEN title LIKE ? OR section LIKE ? THEN 0 ELSE 1 END, id LIMIT 5",
     ).bind(wildcard, wildcard, wildcard, wildcard, wildcard).all());
   }
@@ -217,11 +222,14 @@ async function handle(request, env) {
       const data = await env.DB.prepare(
         "SELECT (SELECT count(*) FROM team_form_links) AS forms, (SELECT count(*) FROM team_form_pages) AS publisher_pages, " +
         "(SELECT count(*) FROM team_onboarding_previews) AS onboarding, " +
-        "(SELECT count(*) FROM hr_original_forms) AS verified_rule_files",
+        "(SELECT count(*) FROM hr_original_forms WHERE form_key IN ('domestic_travel_expense','purchase_requisition')) AS verified_rule_files, " +
+        "(SELECT count(*) FROM team_authorized_sources) AS kepco_source_documents, " +
+        "(SELECT count(*) FROM team_authorized_forms) AS additional_original_files",
       ).first();
       return json({
         runtime: "cloudflare-worker", coverage: "TEAM_CLOUD_DEMO", full_parity_verified: false,
         attendance_ledger: true, recruitment_pdf_intake: true, gmail_configured: Boolean(env.TEAM_GMAIL_OUTREACH),
+        recruitment_mail_intake: Boolean(intakeConfig(env)),
         ...data,
       });
     }
@@ -261,14 +269,22 @@ async function handle(request, env) {
       if (method === "GET" && path.startsWith(prefix)) {
         const key = path.slice(prefix.length);
         if (!/^[a-z0-9_]{1,64}$/.test(key)) return problem(404, "연결된 원본을 찾지 못했어요.");
-        const original = await env.DB.prepare("SELECT * FROM hr_original_forms WHERE form_key=?").bind(key).first();
+        const original = await env.DB.prepare(
+          "SELECT f.* FROM hr_original_forms f WHERE f.form_key=? AND " +
+          "(f.form_key IN ('domestic_travel_expense','purchase_requisition') OR " +
+          "EXISTS (SELECT 1 FROM team_authorized_forms a WHERE a.form_key=f.form_key AND a.sha256=f.sha256))",
+        ).bind(key).first();
         if (original) return download(request, env, original);
       }
-      return await teamDemo(request, env, current, now, path, json, problem) ??
+      const team = await teamDemo(request, env, current, now, path, json, problem) ??
         await mailPortal(request, env, current, now, path, json, problem) ??
+        await recruitmentInbox(request, env, current, path, json, problem) ??
         await recruitmentStaff(request, env, current, path, json, problem) ??
-        await portalApi(request, env, current, now, path, json, problem) ??
-        problem(501, "이 업무는 Workers 팀 시연판에 아직 이관되지 않았어요.");
+        await portalApi(request, env, current, now, path, json, problem, (text) => search(env, text, true));
+      if (team) return team;
+      if (path !== HR + "/evidence" && !path.startsWith(HR + "/sources/")) {
+        return problem(501, "이 업무는 Workers 팀 시연판에 아직 이관되지 않았어요.");
+      }
     }
     if (method === "GET" && path.startsWith(HR + "/work/public-forms/")) {
       const form = path.slice((HR + "/work/public-forms/").length);
@@ -281,7 +297,10 @@ async function handle(request, env) {
       if (!SOURCE_ID.test(id) || extra !== undefined || (operation !== undefined && operation !== "original")) {
         return problem(404, "연결된 규정 원문을 찾지 못했어요.");
       }
-      const row = await env.DB.prepare("SELECT * FROM hr_sources WHERE id=?").bind(id).first();
+      const filter = cloudDemo
+        ? " AND EXISTS (SELECT 1 FROM team_authorized_sources a WHERE a.sha256=s.source_file_sha256)"
+        : "";
+      const row = await env.DB.prepare("SELECT s.* FROM hr_sources s WHERE id=?" + filter).bind(id).first();
       const source = await checkedSource(row);
       if (!source) return problem(404, "연결된 규정 원문을 찾지 못했어요.");
       if (operation === "original") {
@@ -293,7 +312,8 @@ async function handle(request, env) {
     if (method === "GET" && path === HR + "/evidence") {
       const query = (url.searchParams.get("q") ?? "").trim();
       if (!query || query.length > 250) return problem(422, "검색어를 250자 이내로 입력해 주세요.");
-      return json({ mode: "LEXICAL_WORKER_PREVIEW", company: "KEPCO", query, sources: await search(env, query) });
+      const mode = cloudDemo ? "AUTHORIZED_KEPCO_EVIDENCE" : "LEXICAL_WORKER_PREVIEW";
+      return json({ mode, company: "KEPCO", query, sources: await search(env, query, cloudDemo) });
     }
     return problem(501, "이 업무는 Workers 검증판에 아직 이관되지 않았어요.");
   }
@@ -305,6 +325,9 @@ async function handle(request, env) {
 }
 
 export default {
+  async scheduled(_controller, env) {
+    if (env.KLINK_RUNTIME_SCOPE === "TEAM_CLOUD_DEMO") await pollRecruitmentInbox(env, true);
+  },
   async fetch(request, env) {
     try {
       return await handle(request, env);

@@ -75,21 +75,24 @@ def seed(statement):
     return statement.replace("INSERT INTO ", "INSERT OR IGNORE INTO ", 1)
 
 
-def stage_forms(archive, pin, build, output):
+def stage_forms(archive, pin, build, output, selected=None):
     catalog = read_json(APP / "server/data/public_forms/catalog.json")["files"]
     for key, row in catalog.items():
+        if selected is not None and key not in selected:
+            continue
         filename = row["filename"]
         member = f"forms/server/data/public_forms/{filename}"
         if pin[member]["sha256"] != row["sha256"]:
             raise ValueError(f"Form catalogue changed: {key}")
         data = verified_file(archive, pin, member)
         path = staged_asset(build, "forms", filename, data, row["sha256"])
-        output.write(insert("hr_original_forms", key, filename, row["sha256"], len(data),
-                            MEDIA_TYPES[Path(filename).suffix.lower()], path))
-    return len(catalog)
+        statement = insert("hr_original_forms", key, filename, row["sha256"], len(data),
+                           MEDIA_TYPES[Path(filename).suffix.lower()], path)
+        output.write(statement if selected is None else seed(statement))
+    return len(catalog) if selected is None else len(selected)
 
 
-def stage_sources(archive, manifest, build, output):
+def stage_sources(archive, manifest, build, output, selected=None):
     pin = manifest["files"]
     entries = verified_file(archive, pin, REVIEW + "active-sources.jsonl").splitlines()
     windows = verified_file(archive, pin, REVIEW + "review-windows.jsonl").splitlines()
@@ -100,11 +103,14 @@ def stage_sources(archive, manifest, build, output):
         if name.startswith("rag/source-originals/") and Path(name).suffix.lower() in MEDIA_TYPES:
             original_files.setdefault(file["sha256"], name)
     staged = {}
+    count = 0
     for line in entries:
         row = json.loads(line)
         body = row["text"]
         digest = sha256(body.encode("utf-8")).hexdigest()
         source_hash = row["source_file_sha256"]
+        if selected is not None and source_hash not in selected:
+            continue
         if (row["company"] != "KEPCO" or row["answer_eligible"] is not True or row["review_only"] is not False
                 or digest != row["sha256"] or source_hash not in original_files):
             raise ValueError(f"Source failed the release evidence checks: {row['id']}")
@@ -113,12 +119,22 @@ def stage_sources(archive, manifest, build, output):
             data = verified_file(archive, pin, member)
             path = staged_asset(build, "sources", member, data, source_hash)
             staged[source_hash] = path
-            output.write(insert("hr_source_files", source_hash, len(data),
-                                MEDIA_TYPES[Path(member).suffix.lower()], path))
-        output.write(insert("hr_sources", row["id"], row["title"], row["section"],
-                            row["version"], body, digest, source_hash, int(row["original_text_layer_verified"])))
-        output.write(insert("hr_source_search", row["id"], row["title"] + " " + row["section"], body))
-    return len(entries), len(windows), len(staged)
+            file_row = insert("hr_source_files", source_hash, len(data), MEDIA_TYPES[Path(member).suffix.lower()], path)
+            output.write(file_row if selected is None else seed(file_row))
+        source_row = insert("hr_sources", row["id"], row["title"], row["section"],
+                            row["version"], body, digest, source_hash, int(row["original_text_layer_verified"]))
+        output.write(source_row if selected is None else seed(source_row))
+        heading = row["title"] + " " + row["section"]
+        if selected is None:
+            output.write(insert("hr_source_search", row["id"], heading, body))
+        else:
+            values = ", ".join(quote(value) for value in (row["id"], heading, body))
+            output.write("INSERT INTO hr_source_search SELECT " + values +
+                         " WHERE NOT EXISTS (SELECT 1 FROM hr_source_search WHERE id=" + quote(row["id"]) + ");\n")
+        count += 1
+    if selected is not None and set(staged) != set(selected):
+        raise ValueError("An allowed original has no active sections in this release")
+    return count, len(windows), len(staged)
 
 
 def main():

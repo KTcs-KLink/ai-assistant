@@ -66,7 +66,7 @@ INSERT OR IGNORE INTO team_payroll_basis
     return {"account_prepared": True, "schema_file": target.name}
 
 
-def copy_mail_secret(directory, canonical_workspace, live_logs):
+def registered_gmail(canonical_workspace, live_logs):
     workspace = canonical_workspace.resolve()
     logs = live_logs.resolve()
     if not logs.is_relative_to(workspace):
@@ -77,12 +77,18 @@ def copy_mail_secret(directory, canonical_workspace, live_logs):
     os.environ["WRANGLER_SEND_METRICS"] = "false"
     sys.path.insert(0, str(APP))
     from server.hr_gmail_mail_transport import configuration
-    from server.hr_outreach import directory as verified_directory
-
     local = configuration()
+    if local.mode != "smtp" or not local.sender or not local.app_password:
+        raise ValueError("The existing Gmail settings are unavailable")
+    return local
+
+
+def copy_mail_secret(directory, canonical_workspace, live_logs):
+    local = registered_gmail(canonical_workspace, live_logs)
+    from server.hr_outreach import directory as verified_directory
     book = verified_directory(local)
-    if local.mode != "smtp" or not local.sender or not local.app_password or book["synthetic"]:
-        raise ValueError("The existing Gmail settings or verified department directory are unavailable")
+    if book["synthetic"]:
+        raise ValueError("The verified department directory is unavailable")
     departments = [{name: row[name] for name in ("id", "name", "email")} for row in book["entries"]
                    if row["verified"] and not row["email"].casefold().endswith((".invalid", ".test"))]
     if not departments:

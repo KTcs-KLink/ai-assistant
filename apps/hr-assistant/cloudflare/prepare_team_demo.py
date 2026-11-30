@@ -16,6 +16,17 @@ from prepare_ocr import stage_ocr
 from prepare_portal import prepare as prepare_portal
 
 
+def publisher_catalogs(output):
+    forms = read_json(APP / "server/data/public_forms/catalog.json")["files"]
+    titles = {"minutes_business": "회의록(기본서식)", "meeting_result_business": "회의결과보고서",
+              "weekly_business": "주간 업무실적 보고서"}
+    for key, title in titles.items():
+        publisher = forms[key]["source"]
+        if urlsplit(publisher).scheme != "https" or urlsplit(publisher).hostname != "www.bizinfo.go.kr":
+            raise ValueError("The verified Business Info listing changed")
+        output.write(seed(insert("team_form_catalog_refs", key, title, publisher)))
+
+
 def linked_forms(output):
     forms = read_json(APP / "server/data/public_forms/catalog.json")["files"]
     for key in sorted(publisher_keys()):
@@ -56,9 +67,11 @@ def build(subdomain, database_id, ocr_dependencies):
     pepper = secrets.token_hex(32)
     accounts = []
     with (snapshot / "seed.sql").open("w", encoding="utf-8", newline="\n") as output:
-        for filename in ("schema.sql", "team_schema.sql", "mail_schema.sql", "recruitment_schema.sql"):
+        for filename in ("schema.sql", "team_schema.sql", "mail_schema.sql", "recruitment_schema.sql",
+                         "recruitment_inbox_schema.sql", "team_authorized_assets.sql"):
             output.write((HERE / filename).read_text(encoding="utf-8") + "\n")
         linked_forms(output)
+        publisher_catalogs(output)
         onboarding(output)
         for username, label, role in (("hr.b", "일반 사용자", "employee"), ("hr.a", "인사담당자", "hr_staff")):
             password = secrets.token_urlsafe(24)

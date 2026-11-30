@@ -29,6 +29,7 @@ prepare_team_demo.py는 등록된 Workers 하위 도메인과 시연 전용 D1 I
 앱 의존성이 설치된 Python으로 아래 명령을 실행합니다.
 
 ```powershell
+npm ci --prefix cloudflare --ignore-scripts --no-audit --no-fund
 npm install --ignore-scripts --no-audit --no-fund --prefix cloudflare/.local/ocr-deps-6 --save-exact tesseract.js@6.0.1 tesseract.js-core@6.0.0 @tesseract.js-data/eng@1.0.0 @tesseract.js-data/kor@1.0.0
 python cloudflare/prepare_team_demo.py <workers-subdomain> <d1-database-id>
 ```
@@ -43,10 +44,14 @@ python cloudflare/prepare_team_demo.py <workers-subdomain> <d1-database-id>
 - 8890에 정의된 업무 양식과 시연 인사 정보를 사용합니다. 접수한 문서는 시연 검토를 거치며, 승인된 증명서는 시연용 PDF로 내려받습니다. 검토 상태는 팀판 문서에 기록합니다.
 - 인사담당자는 채팅에서 첫 출근 안내 대상자를 선택해 등록된 정보를 확인할 수 있습니다. 안내 정보를 입력하면 비어 있는 시간·장소·준비 서류 항목만 입력받습니다.
 - 근태 정정과 수당 신청은 최종 승인을 받은 뒤 시연 원장에 함께 기록합니다. 같은 날짜의 최신 기록과 승인한 시간에 맞춰 원장에 반영합니다.
-- 인사담당자가 채용공고를 작성하고 시연 접수 링크를 열면 PDF 제출, 접수 확인, 서류 다운로드와 마감을 운영할 수 있습니다. 지원 메일 자동 수신에는 채용용 수신함 연결이 필요합니다.
+- 인사담당자가 채용공고를 작성하고 시연 접수 링크를 열면 PDF 제출, 접수 확인, 서류 다운로드와 마감을 운영할 수 있습니다. 이메일 접수는 configure_recruitment_inbox.py로 기존 Gmail의 채용 전용 주소와 라벨을 설정하고 recruitment_inbox_schema.sql을 적용한 뒤 배포합니다. 인사담당자 화면에서 해당 공고의 주소와 메일 제목을 확인합니다.
+- 채용 이메일 확인은 5분 주기로 실행합니다. 지정된 주소와 공고 제목을 확인한 뒤 활성 공고의 시연 PDF만 저장합니다. 일반 사용자와 시연 인사담당자의 즉시 확인 요청은 권한 검사로 제한합니다.
 - 부서 문의를 채팅에 쓰고 메일을 요청하면 편집 가능한 초안이 나옵니다. 전용 승인자 계정이 고정된 수신자·제목·본문을 최종 확인하면 Gmail에 전달합니다.
 - prepare_publisher_pages.py는 먼저 대조한 보관본과 게시처 PDF의 일치 페이지를 링크로 등록합니다. 내려받은 파일 자체가 동일했던 원본과 구분하여 표시합니다.
+- 기업마당 회의·업무 양식 3종은 해당 양식을 제공하는 게시처 목록으로 연결합니다.
 - verify_team_demo.py는 실제 HTTPS 주소에서 권한, 시연 승인 이후 신청인 상태, 수당 결과, 게시기관 다운로드, 가상 입사자 미리보기를 확인합니다.
 - `python cloudflare/verify_portal.py <snapshot> <origin>`은 두 역할의 보고서 및 양식 Word, 계정 정보 주입, 시연 기록 조회, 승인과 증명서 PDF를 검증합니다. 테스트용 가상 신청 두 건의 번호를 결과에 기록합니다.
 - verify_ledger.py와 verify_team_operations.py는 승인 후 원장 반영, 공개 법령 조문과 별지 PDF, 시연 공고 PDF 접수를 확인합니다. verify_team_mail.py는 전용 승인 계정의 Gmail 인증과 승인·취소 경계를 발송 없이 확인합니다.
-- 한전 근거와 8890 보관 양식 원본은 로컬 Workers 검증판에서 확인합니다. 외부 배치에는 제공처의 허용 범위와 클라우드 검색·업무 API에 대한 추가 검증이 필요합니다.
+- verify_recruitment_inbox.py는 실제 Gmail 전용 라벨에 넣은 시연 메일을 예약 실행으로 접수하는지 확인합니다. 첨부 파일 일치, 중복 차단, 읽음 상태를 검증하고 해당 테스트 메일을 제거합니다.
+- 외부 재사용 근거를 확인한 한전 원문과 보관 양식은 prepare_allowed_team_assets.py로 승인된 지문의 원본만 준비합니다. 근거 파일은 `forms`와 `sources` 배열을 가지며, 항목에 원본 `sha256`과 `reuse_reference`를 씁니다. 양식에는 목록의 `key`가 함께 필요합니다. 생성된 team-authorized-assets.sql을 적용한 뒤 같은 스냅샷을 배포합니다.
+- 팀판에서 검색 결과와 원문 다운로드는 재사용 근거가 연결된 파일에 한해 제공합니다. 공개 법령의 기존 응답과 소관 기관의 허용 범위가 확인된 법령·규칙 서식은 팀판에서 별도로 볼 수 있습니다.

@@ -190,7 +190,7 @@ async function onboardingPreview(env, current, text, hireNumber, json, problem) 
   });
 }
 
-async function assistant(request, env, current, forward, profile, json, problem) {
+async function assistant(request, env, current, forward, profile, json, problem, findCorporateSources) {
   const input = await readInput(request, 26000);
   const text = clean(input?.text, 6000);
   if (text === null || (!text && !input.profile && !input.template)) return problem(422, "양식 이름이나 회의 메모를 입력해 주세요.");
@@ -246,6 +246,15 @@ async function assistant(request, env, current, forward, profile, json, problem)
   }
   if (publicLaw) return json(publicLaw);
   if (/규정|지급\s*기준|근거|조문|법정|대상\s*조건/u.test(text)) {
+    if (/한전|한국전력|KEPCO/u.test(text)) {
+      const sources = await findCorporateSources(text);
+      if (sources.length) {
+        return json({ kind: "kepco_sources", sources: sources.slice(0, 3).map((source) => ({
+          title: source.title, section: source.section, excerpt: source.text.slice(0, 380),
+          original_url: source.original_url,
+        })) });
+      }
+    }
     return json({ kind: "message", text: "이 질문은 회사 규정 근거 확인이 필요합니다. 팀판에서 한전 근거 데이터 연결을 확인해 주세요." });
   }
   return json({ kind: "message", text: "회의 메모, 작성할 양식 이름 또는 조회할 업무를 알려 주세요." });
@@ -363,7 +372,7 @@ async function itemDownload(request, env, current, forward, id, problem) {
   return attachment(formWord(spec, view.values, profile, view.status_label), row.template + ".docx", DOCUMENT_CONTENT);
 }
 
-export async function portalApi(request, env, current, now, path, json, problem) {
+export async function portalApi(request, env, current, now, path, json, problem, findCorporateSources) {
   const route = path.startsWith(BASE) ? path.slice(BASE.length) : "";
   if (!["catalog", "assistant", "documents", "work-items", "review-queue", "recruitment/publish"].includes(route) && !route.startsWith("work-items/")) return null;
   const method = request.method;
@@ -395,7 +404,7 @@ export async function portalApi(request, env, current, now, path, json, problem)
   }
   const profile = await identity(env, current.username);
   if (!profile) return problem(503, "시연 계정의 작성자와 소속을 확인해 주세요.");
-  if (method === "POST" && route === "assistant") return assistant(request, env, current, forward, profile, json, problem);
+  if (method === "POST" && route === "assistant") return assistant(request, env, current, forward, profile, json, problem, findCorporateSources);
   if (method === "POST" && route === "documents") {
     const input = await readInput(request, 35000);
     const spec = reportType(forward, input?.profile);

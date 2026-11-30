@@ -62,7 +62,8 @@ async function forms() {
   const list = el("forms");
   list.replaceChildren();
   for (const item of items) {
-    const text = item.kind === "publisher_page" ? item.title + " · 게시처 PDF " + item.page_label + "쪽" : item.title;
+    const text = item.kind === "publisher_page" ? item.title + " · 게시처 PDF " + item.page_label + "쪽" :
+      item.kind === "publisher_catalog" ? item.title + " · 게시처 다운로드 목록" : item.title;
     const row = append(list, "li", "");
     const link = append(row, "a", text);
     link.href = item.path;
