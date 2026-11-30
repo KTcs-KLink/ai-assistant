@@ -319,6 +319,9 @@ async function handle(request, env) {
   }
   if (!["GET", "HEAD"].includes(method)) return problem(405, "지원하지 않는 요청입니다.");
   if (cloudDemo && path === "/") return env.ASSETS.fetch(new Request(new URL("/cloud-demo.html", url), request));
+  if (cloudDemo && (path === "/hr" || path === "/hr/")) {
+    return env.ASSETS.fetch(new Request(new URL("/hr", url), request));
+  }
   if (path === "/") return Response.redirect(new URL("/hr/login?view=personal", url), 303);
   if (path === "/hr" || path.startsWith("/hr/")) return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
   return env.ASSETS.fetch(request);
