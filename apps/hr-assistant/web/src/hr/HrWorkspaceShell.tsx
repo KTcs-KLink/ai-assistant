@@ -38,6 +38,7 @@ import { attempt } from "./ui";
 import { useControl } from "./operations";
 import { DASHBOARD_TITLE } from "./chatWorkspaceCommands";
 import { HR_DOCUMENTS_TITLE } from "./HrDocumentsNavigation";
+import { WorkCampusLink } from "./WorkCampusLink";
 import "./workspace.css";
 
 const WORK_NAV = [
@@ -223,6 +224,7 @@ export function HrWorkspaceShell() {
         <span className="ws-nav-label">내 업무</span>
         <nav className="ws-nav" aria-label="인사 포털 메뉴">
           {workLinks}
+          <WorkCampusLink />
         </nav>
         <span className="ws-nav-label">계정·설정</span>
         <nav className="ws-nav" aria-label="인사 서비스 메뉴">
@@ -352,6 +354,7 @@ export function HrWorkspaceShell() {
         <WorkspaceDialog title="업무 메뉴" close={() => setMenuOpen(false)}>
           <nav className="ws-mobile-menu" aria-label="인사 모바일 메뉴">
             {workLinks}
+            <WorkCampusLink onClick={() => setMenuOpen(false)} />
             <Link to="/hr/profile" onClick={() => setMenuOpen(false)}>
               <Settings2 size={18} />내 계정
             </Link>

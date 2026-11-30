@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
+import { WorkCampusLink } from "./WorkCampusLink";
 import {
   Link,
   NavLink,
@@ -507,6 +508,7 @@ function HrLogin() {
           <ArrowRight size={17} />
         </button>}
         {personalView && !welfarePersonalView && state === 'connected' && <Link className="p-text-link" to="/hr">대시보드로 돌아가기</Link>}
+        <WorkCampusLink className="p-text-link" />
         <Link className="p-text-link" to="/hr/benefits">
           <BookOpen size={18} /> 한전 원문으로 복지 보기
         </Link>

@@ -10,6 +10,7 @@ import { isHrStaff, isUploadedSource, type EvidenceSource, type HrSession } from
 import type { ChatMessage } from './assistantHistory';
 import type { PersonalLoginAccount } from './ReferenceDataBoundary';
 import './employee-desk.css';
+import { WorkCampusLink } from './WorkCampusLink';
 
 export function PersonalLoginChoices({accounts, selected, choose, disabled}: {
   accounts: PersonalLoginAccount[];
@@ -103,6 +104,7 @@ export function EmployeeDeskLayout(props: DeskControls) {
       })}><MessagesSquare />업무 채팅</button>
       <button type="button" onClick={() => select(onLibrary)}><LibraryBig />규정 원문 찾기</button>
       <button type="button" disabled={busy} onClick={() => select(onCatalog)}><LayoutGrid />업무·서식 모음</button>
+      <WorkCampusLink onClick={menuOpen ? closeMenu : undefined} />
       {staff && <Link to="/hr/staff" onClick={closeMenu}><ShieldCheck />인사담당 업무</Link>}
     </nav>
     <section className="kd-recent" aria-label="최근 질문">
