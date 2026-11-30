@@ -161,6 +161,17 @@ function drawMail(area, draft) {
   });
 }
 
+function drawPublicRules(area, rules, heading = "공개 법령 근거") {
+  put(area, "h3", heading);
+  for (const rule of rules) {
+    put(area, "p", rule.summary);
+    const reference = put(area, "a", rule.title);
+    reference.href = rule.url;
+    reference.target = "_blank";
+    reference.rel = "noreferrer";
+  }
+}
+
 function draw(result, item) {
   const area = el("desk-result");
   area.replaceChildren();
@@ -181,19 +192,13 @@ function draw(result, item) {
     return;
   }
   if (result.kind === "public_rules") {
-    put(area, "h3", "공개 법령 근거");
-    for (const rule of result.rules) {
-      put(area, "p", rule.summary);
-      const reference = put(area, "a", rule.title);
-      reference.href = rule.url;
-      reference.target = "_blank";
-      reference.rel = "noreferrer";
-    }
+    drawPublicRules(area, result.rules);
     return;
   }
   if (result.kind === "kepco_publisher_links") {
+    if (result.statute_rules?.length) drawPublicRules(area, result.statute_rules, "공개 법령 기준");
     put(area, "h3", "한전 공식 규정 게시처");
-    put(area, "p", "원문과 개정일은 한전에서 확인할 수 있습니다.");
+    put(area, "p", "한전의 적용 기준과 개정일은 공식 원문에서 확인할 수 있습니다.");
     const list = put(area, "ul", "");
     for (const link of [...result.links, { title: "전체 규정 목록", url: result.publisher_url }]) {
       const reference = put(put(list, "li", ""), "a", link.title);

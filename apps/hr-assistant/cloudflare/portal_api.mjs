@@ -2,7 +2,7 @@ import { certificatePdf, formWord, reportWord } from "./document_formats.mjs";
 import { reportChoice, reportFields, reportMissing, validDate } from "./memo_draft.mjs";
 import { readInput } from "./team_demo.mjs";
 import { isMailQuestion, mailSuggestion } from "./mail_portal.mjs";
-import { publicRuleAnswer } from "./public_labor_rules.mjs";
+import { isPublicLawRequest, publicRuleAnswer } from "./public_labor_rules.mjs";
 import { kepcoPublisherReference } from "./kepco_publisher.mjs";
 import { publishJob } from "./recruitment.mjs";
 import {
@@ -210,8 +210,10 @@ async function assistant(request, env, current, forward, profile, json, problem,
   if (/승인\s*수당\s*원장|수당\s*(?:조정|반영)\s*내역/u.test(text)) {
     return json({ kind: "record", record: await ledgerView(env, current.username, "승인 수당 원장") });
   }
-  if (/(?:수당.{0,14}(?:시연\s*)?(?:계산|검증)|(?:계산|검증).{0,14}수당)/u.test(text)) {
-    const date = ledgerDate(text);
+  const calcRequest = /(?:수당.{0,14}(?:시연\s*)?(?:계산|검증)|(?:계산|검증).{0,14}수당)/u.test(text);
+  const date = calcRequest ? ledgerDate(text) : null;
+  const calcRule = /계산\s*(?:법|기준|방법|공식|근거)|(?:법령|법적|법정)\s*(?:근거|기준)/u.test(text);
+  if (calcRequest && (date || !calcRule)) {
     if (!date) return json({ kind: "message", text: "시연 근태와 통상임금으로 수당을 계산할 날짜를 입력해 주세요. 예시 2026-11-13 수당 계산" });
     try {
       return json(await ledgerQuote(env, current.username, date));
@@ -231,11 +233,12 @@ async function assistant(request, env, current, forward, profile, json, problem,
     return json({ kind: "report", profile: type, specification: spec, values, missing: reportMissing(spec, values) });
   }
   const publicLaw = publicRuleAnswer(text);
-  if (publicLaw && /법령|근로기준법|채용절차법|법정|조문|제\s*\d{1,3}\s*조/u.test(text)) return json(publicLaw);
-  const kepco = kepcoPublisherReference(text);
+  if (publicLaw && isPublicLawRequest(text)) return json(publicLaw);
+  const companyLaw = /한전|한국전력|KEPCO/iu.test(text) ? publicRuleAnswer(text, { companyBaseline: true }) : null;
+  const kepco = kepcoPublisherReference(text, Boolean(companyLaw));
   if (kepco) {
     const sources = await findCorporateSources(text);
-    if (!sources.length) return json(kepco);
+    if (!sources.length) return json({ ...kepco, statute_rules: companyLaw?.rules ?? [] });
     return json({ kind: "kepco_sources", sources: sources.slice(0, 3).map((source) => ({
       title: source.title, section: source.section, excerpt: source.text.slice(0, 380),
       original_url: source.original_url,
@@ -255,6 +258,9 @@ async function assistant(request, env, current, forward, profile, json, problem,
     if (row) return json({ kind: "record", record: await ledgerView(env, current.username, found[0], JSON.parse(row.content)) });
   }
   if (publicLaw) return json(publicLaw);
+  if (/제\s*\d{1,3}\s*조/u.test(text)) {
+    return json({ kind: "message", text: "찾으시는 법률 이름과 조문 번호를 함께 알려 주세요. 예시 근로기준법 제60조" });
+  }
   if (/규정|지급\s*기준|근거|조문|법정|대상\s*조건/u.test(text)) {
     return json({ kind: "message", text: "이 질문은 회사 규정 근거 확인이 필요합니다. 팀판에서 한전 근거 데이터 연결을 확인해 주세요." });
   }

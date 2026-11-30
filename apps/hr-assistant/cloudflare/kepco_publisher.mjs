@@ -15,7 +15,7 @@ const DOCUMENTS = [
 
 const TOPICS = [
   [/채용|입사|인사발령|전보|승진|퇴직|퇴사/u, ["인사관리규정", "인사관리지침"]],
-  [/출퇴근|근태|근무|근로시간|휴가|연차|휴직|복직|병가/u, ["취업규칙", "취업관리시행세칙"]],
+  [/출퇴근|근태|근무|근로시간|휴가|연차|휴직|복직|병가|출산|육아|가족\s*돌봄/u, ["취업규칙", "취업관리시행세칙"]],
   [/연봉|급여|임금|수당|복리후생|복지|경조|학자금/u, ["연봉 및 복리후생관리규정", "연봉 및 복리후생관리규정 시행세칙", "복지업무 실무지침"]],
   [/기간제|비정규직|단시간/u, ["비정규직관리규정", "단시간근로자 운영지침"]],
   [/징계|겸직|청렴/u, ["징계양정 요구에 관한 지침", "임직원 겸직 관련 행동기준", "한전 임직원 행동강령"]],
@@ -28,11 +28,11 @@ function compact(value) {
   return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
-export function kepcoPublisherReference(text) {
+export function kepcoPublisherReference(text, hasStatute = false) {
   if (!/한전|한국전력|KEPCO/iu.test(text)) return null;
   const query = compact(text);
   const exact = DOCUMENTS.filter((title) => query.includes(compact(title))).sort((a, b) => b.length - a.length);
-  if (!exact.length && !/규정|사규|규칙|지침|세칙|원문|기준|근거|절차/u.test(text)) return null;
+  if (!exact.length && !hasStatute && !/규정|사규|규칙|지침|세칙|원문|기준|근거|절차/u.test(text)) return null;
   const titles = exact.length ? exact : TOPICS.filter(([pattern]) => pattern.test(text)).flatMap(([, documents]) => documents);
   const links = [...new Set(titles)].slice(0, 4).map((title) => ({
     title, url: BOARD + "?" + new URLSearchParams({ s_word: title, s_field: "ALL" }),
