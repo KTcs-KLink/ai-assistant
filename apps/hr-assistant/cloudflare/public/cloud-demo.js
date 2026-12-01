@@ -1,4 +1,4 @@
-import { drawWelfare, switchDesk } from "./work-desk.js";
+import { drawFormLinks, drawWelfare, switchDesk } from "./work-desk.js";
 
 const TEAM = "/api/team-demo";
 const SESSION = "/api/benefits/session";
@@ -71,23 +71,7 @@ async function welfareRecommendations(revision) {
 
 async function forms() {
   const { items } = await request(TEAM + "/forms");
-  const list = el("forms");
-  list.replaceChildren();
-  for (const item of items) {
-    const text = item.kind === "publisher_page" ? item.title + " · 게시처 PDF " + item.page_label + "쪽" :
-      item.kind === "publisher_catalog" ? item.title + " · 게시처 다운로드 목록" : item.title;
-    const row = append(list, "li", "");
-    const link = append(row, "a", text);
-    link.href = item.path;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-    if (item.publisher_path) {
-      const original = append(row, "a", " · 게시기관 근거");
-      original.href = item.publisher_path;
-      original.target = "_blank";
-      original.rel = "noreferrer";
-    }
-  }
+  drawFormLinks(el("forms"), items);
 }
 
 async function onboarding() {

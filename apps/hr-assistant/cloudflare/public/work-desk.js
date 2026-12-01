@@ -192,6 +192,25 @@ export function drawWelfare(area, result) {
   }
 }
 
+export function drawFormLinks(list, items) {
+  list.replaceChildren();
+  for (const item of items) {
+    const text = item.kind === "publisher_page" ? item.title + " · 게시처 PDF " + item.page_label + "쪽" :
+      item.kind === "publisher_catalog" ? item.title + " · 게시처 다운로드 목록" : item.title;
+    const row = put(list, "li", "");
+    const link = put(row, "a", text);
+    link.href = item.path;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    if (item.publisher_path) {
+      const source = put(row, "a", " · 게시기관 근거");
+      source.href = item.publisher_path;
+      source.target = "_blank";
+      source.rel = "noreferrer";
+    }
+  }
+}
+
 const deskActions = {
   followup: ask,
   reports: () => portalCatalog?.reports ?? [],
@@ -214,6 +233,11 @@ function draw(result, item, area = el("desk-result"), actions = deskActions) {
   }
   if (result.kind === "record") {
     table(area, result.record);
+    return;
+  }
+  if (result.kind === "form_sources") {
+    put(area, "h3", "게시기관 양식");
+    drawFormLinks(put(area, "ul", ""), result.items);
     return;
   }
   if (result.kind === "welfare_recommendations") {

@@ -73,6 +73,8 @@ def leave_view(rows):
 def views(records, payroll, employee_id, staff):
     relevant = {key: [row for row in rows if row.get("employee_id") == employee_id]
                 for key, rows in payroll.items()}
+    schedules = {row["worked_on"]: row for row in records.get("planned_schedules", [])}
+    schedules.update((row["worked_on"], row) for row in relevant["work_schedules"])
     return {
         "인사정보": table("내 인사정보", ["구분", "내용"], [
             [label, records["profile"][key]] for key, label in [
@@ -90,13 +92,21 @@ def views(records, payroll, employee_id, staff):
                                   ("worked_on", "check_in_at", "check_out_at", "break_minutes", "actual_minutes",
                                    "overtime_minutes", "night_minutes"))),
         "근무표": table("내 근무표", ["근무일", "예정 출근", "예정 퇴근", "휴게(분)", "구분"],
-                      columns(sorted(relevant["work_schedules"], key=lambda row: row["worked_on"], reverse=True),
+                      columns(sorted(schedules.values(), key=lambda row: row["worked_on"], reverse=True),
                               ("worked_on", "planned_start", "planned_end", "break_minutes", "day_type"))),
+        "모바일 근태 기록": table("내 모바일 출퇴근 기록", ["근무일", "출근", "퇴근", "휴게(분)"],
+                               columns(records["mobile"], ("day", "start", "end", "break_minutes"))),
+        "개인 업무 일정": table("내 업무 일정", ["시작일", "종료일", "일정"],
+                              columns(records["calendar"], ("start", "end", "title"))),
         "출장 이력": table("내 출장 일정과 상태", ["번호", "시작일", "종료일", "출장지", "목적", "상태"],
                         columns(records["trips"], ("id", "start", "end", "destination", "purpose", "status"))),
         "연차 잔여": leave_view(relevant["leave_ledger"]),
         "급여명세서": table("내 급여명세서", ["기준월", "항목", "금액(원)", "통상임금 포함"],
                         columns(relevant["payroll_items"], ("period", "item_label", "amount_krw", "ordinary_wage_included"))),
+        "급여 정산 내역": table("내 월별 급여 정산", ["기준월", "정산 상태", "세금(원)", "사회보험(원)", "실수령액(원)"],
+                              columns(records["pay_statements"], ("period", "status", "tax", "social", "net"))),
+        "연간 소득": table("내 연간 소득 확인", ["귀속연도", "총급여(원)", "원천징수(원)"],
+                          columns(records["annual_income"], ("year", "gross", "withholding"))),
         "수당 지급내역": table("내 근무수당 지급 시연 기록", ["기준월", "기준일", "수당", "금액(원)"],
                            columns(records["paid_allowances"], ("period", "through", "kind", "amount"))),
         "연말정산 서류": table("내 연말정산 서류 확인", ["서류", "상태", "확인할 항목"], records["tax"]),

@@ -72,6 +72,12 @@ def verify(snapshot):
         try:
             expected_files = read_json(APP / "server/data/public_forms/catalog.json")["files"]
             form_items = expect(user.get(TEAM + "/forms"), 200).json()["items"]
+            form_chat = expect(user.post(TEAM + "/assistant", json={"text": "원본 양식 목록 보여줘"}), 200).json()
+            assert form_chat == {"kind": "form_sources", "items": form_items}
+            for client in (user, staff):
+                annual = expect(client.post(TEAM + "/assistant", json={"text": "2025년 연간 소득 보여줘"}), 200).json()
+                assert annual["kind"] == "record" and annual["record"]["synthetic"]
+                assert len(annual["record"]["rows"]) == 1 and annual["record"]["rows"][0][0] == 2025
             links = [row for row in form_items if row["kind"] == "publisher_original"]
             pages = [row for row in form_items if row["kind"] == "publisher_page"]
             verified_files = [row for row in form_items if row["kind"] == "verified_rule_file"]

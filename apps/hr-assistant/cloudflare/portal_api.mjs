@@ -1,6 +1,6 @@
 import { certificatePdf, formWord, reportWord } from "./document_formats.mjs";
 import { reportChoice, reportFields, reportMissing, validDate } from "./memo_draft.mjs";
-import { readInput } from "./team_demo.mjs";
+import { publicFormItems, readInput } from "./team_demo.mjs";
 import { isMailQuestion, mailSuggestion } from "./mail_portal.mjs";
 import { isPublicLawRequest, publicRuleAnswer } from "./public_labor_rules.mjs";
 import { kepcoPublisherReference } from "./kepco_publisher.mjs";
@@ -24,11 +24,15 @@ const PERSONAL_PATTERN = [
   ["지원서류 시연 접수", /지원서류.{0,12}(?:접수|목록|조회)|채용.{0,10}지원자.{0,10}(?:명단|조회)/u],
   ["인사발령 이력", /발령.{0,12}(?:이력|기록|현황|조회)/u],
   ["인사정보", /인사\s*정보.{0,10}(?:조회|확인|보여)|나의\s*인사/u],
+  ["모바일 근태 기록", /모바일.{0,12}(?:출퇴근|근태)|앱.{0,8}출퇴근/u],
   ["출퇴근 기록", /출퇴근.{0,10}(?:기록|조회)|근태\s*(?:기록|조회)|근무\s*기록/u],
+  ["개인 업무 일정", /(?:개인|내).{0,6}업무\s*일정|업무\s*캘린더/u],
   ["근무표", /근무표|근무\s*일정/u],
   ["출장 이력", /출장.{0,12}(?:이력|일정|상태|조회)/u],
   ["연차 잔여", /연차.{0,18}(?:잔여|남|조회|며칠)|(?:잔여|남은)\s*연차/u],
+  ["급여 정산 내역", /급여.{0,8}정산|실수령액/u],
   ["급여명세서", /급여\s*명세서/u],
+  ["연간 소득", /연간\s*소득|귀속(?:연도|년도).{0,10}소득|연도별\s*(?:급여|소득)/u],
   ["수당 지급내역", /수당.{0,16}(?:지급|이력|조회).{0,6}(?:내역|금액|조회)?/u],
   ["연말정산 서류", /연말\s*정산.{0,15}(?:서류|누락|증빙|조회)/u],
   ["교육 이수 현황", /교육.{0,15}(?:이수|현황|마감|조회)/u],
@@ -36,6 +40,8 @@ const PERSONAL_PATTERN = [
   ["온보딩 체크리스트", /(?:온보딩|입사).{0,12}(?:현황|할\s*일|체크리스트(?:를)?\s*(?:보여|조회))/u],
   ["퇴사 업무 체크리스트", /(?:퇴사|퇴직).{0,15}(?:할\s*일|현황|체크리스트(?:를)?\s*(?:보여|조회))/u],
 ];
+const MONTH_RECORDS = new Set(["급여명세서", "급여 정산 내역", "수당 지급내역", "출퇴근 기록", "모바일 근태 기록", "근무표"]);
+const DAILY_RECORDS = new Set(["출퇴근 기록", "모바일 근태 기록", "근무표"]);
 let blueprint;
 
 async function catalog(request, env) {
@@ -56,6 +62,21 @@ function clean(value, max) {
   if (typeof value !== "string") return null;
   const text = value.trim();
   return text.length <= max && !BAD_TEXT.test(text.replace(/\r?\n|\t/g, "")) ? text : null;
+}
+
+function requestedRecordPeriod(record, kind, text) {
+  if (kind === "연간 소득") {
+    const year = text.match(/\b(20\d{2})(?!\d)/u)?.[1];
+    return year ? { ...record, rows: record.rows.filter(([value]) => String(value) === year) } : record;
+  }
+  if (!MONTH_RECORDS.has(kind)) return record;
+  const day = DAILY_RECORDS.has(kind) ? ledgerDate(text) : null;
+  if (day) return { ...record, title: record.title + " · " + day, rows: record.rows.filter(([value]) => value === day) };
+  const date = text.match(/\b(20\d{2})\s*(?:[-./]|년\s*)(0?[1-9]|1[0-2])(?!\d)/u);
+  if (!date) return record;
+  const month = date[1] + "-" + date[2].padStart(2, "0");
+  return { ...record, title: record.title + " · " + month,
+    rows: record.rows.filter(([value]) => typeof value === "string" && value.startsWith(month)) };
 }
 
 function workTemplate(forward, key) {
@@ -208,6 +229,10 @@ async function assistant(request, env, current, forward, profile, json, problem,
   if (input.hire_number !== undefined || /첫\s*출근\s*안내|입사\s*안내\s*(?:메일|이메일)|온보딩\s*(?:메일|이메일)/u.test(text)) {
     return onboardingPreview(env, current, text, input.hire_number, json, problem);
   }
+  if (/(?:원본|공식|게시기관).{0,10}(?:양식|서식)|(?:양식|서식).{0,10}(?:원본|게시처)/u.test(text)
+      && /목록|보여|조회|다운로드|내려받|확인|찾아|(?:양식|서식)\s*(?:다\s*)?(?:줘|주세요)[.!?]*$/u.test(text)) {
+    return json({ kind: "form_sources", items: await publicFormItems(env) });
+  }
   if (/승인\s*수당\s*원장|수당\s*(?:조정|반영)\s*내역/u.test(text)) {
     return json({ kind: "record", record: await ledgerView(env, current.username, "승인 수당 원장") });
   }
@@ -257,7 +282,10 @@ async function assistant(request, env, current, forward, profile, json, problem,
     if (found[0] === "지원서류 시연 접수" && current.role !== "hr_staff") return problem(403, "인사담당자 권한이 필요합니다.");
     const row = await env.DB.prepare("SELECT content FROM team_personal_views WHERE owner=? AND kind=?")
       .bind(current.username, found[0]).first();
-    if (row) return json({ kind: "record", record: await ledgerView(env, current.username, found[0], JSON.parse(row.content)) });
+    if (row) {
+      const record = await ledgerView(env, current.username, found[0], JSON.parse(row.content));
+      return json({ kind: "record", record: requestedRecordPeriod(record, found[0], text) });
+    }
   }
   if (publicLaw) return json(publicLaw);
   if (/제\s*\d{1,3}\s*조/u.test(text)) {

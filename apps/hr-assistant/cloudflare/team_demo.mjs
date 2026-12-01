@@ -54,17 +54,8 @@ function allowance(input) {
   return { reference_total_krw: won, status: "STATUTORY_DEMO_ESTIMATE", source_url: LAW, payment_confirmed: false };
 }
 
-export async function teamDemo(request, env, current, now, path, json, problem) {
-  const method = request.method;
-  if (method === "GET" && path.startsWith(FORM)) {
-    const key = path.slice(FORM.length);
-    if (!/^[a-z0-9_]{1,64}$/.test(key)) return problem(404, "연결된 원본을 찾지 못했어요.");
-    const row = await env.DB.prepare("SELECT url FROM team_form_links WHERE form_key=?").bind(key).first();
-    if (!row || new URL(row.url).protocol !== "https:") return problem(404, "연결된 원본을 찾지 못했어요.");
-    return new Response(null, { status: 307, headers: { Location: row.url, "Cache-Control": "no-store" } });
-  }
-  if (method === "GET" && path === TEAM + "/forms") {
-    const { results } = await env.DB.prepare(
+export async function publicFormItems(env) {
+  const { results } = await env.DB.prepare(
       "SELECT f.form_key,f.title,'publisher_original' AS kind,NULL AS page_label,NULL AS publisher_url FROM team_form_links f " +
       "WHERE NOT EXISTS (SELECT 1 FROM team_authorized_forms a WHERE a.form_key=f.form_key) UNION ALL " +
       "SELECT p.form_key,p.title,CASE WHEN f.form_key IS NULL THEN 'publisher_page' ELSE 'verified_rule_file' END AS kind," +
@@ -75,14 +66,27 @@ export async function teamDemo(request, env, current, now, path, json, problem) 
       "JOIN hr_original_forms f ON f.form_key=a.form_key AND f.sha256=a.sha256 UNION ALL " +
       "SELECT c.form_key,c.title,'publisher_catalog',NULL,c.publisher_url FROM team_form_catalog_refs c " +
       "WHERE NOT EXISTS (SELECT 1 FROM team_authorized_forms a WHERE a.form_key=c.form_key) ORDER BY kind,form_key",
-    ).all();
-    return json({ items: results.map((row) => ({
-      title: row.title, kind: row.kind, page_label: row.page_label,
-      path: row.kind === "publisher_catalog" ? row.publisher_url :
-        (row.kind !== "publisher_page" ? FORM : TEAM + "/form-source/") + row.form_key,
-      publisher_path: row.kind === "verified_rule_file" ? TEAM + "/form-source/" + row.form_key :
-        row.kind === "authorized_file" ? row.publisher_url : undefined,
-    })) });
+  ).all();
+  return results.map((row) => ({
+    title: row.title, kind: row.kind, page_label: row.page_label,
+    path: row.kind === "publisher_catalog" ? row.publisher_url :
+      (row.kind !== "publisher_page" ? FORM : TEAM + "/form-source/") + row.form_key,
+    publisher_path: row.kind === "verified_rule_file" ? TEAM + "/form-source/" + row.form_key :
+      row.kind === "authorized_file" ? row.publisher_url : undefined,
+  }));
+}
+
+export async function teamDemo(request, env, current, now, path, json, problem) {
+  const method = request.method;
+  if (method === "GET" && path.startsWith(FORM)) {
+    const key = path.slice(FORM.length);
+    if (!/^[a-z0-9_]{1,64}$/.test(key)) return problem(404, "연결된 원본을 찾지 못했어요.");
+    const row = await env.DB.prepare("SELECT url FROM team_form_links WHERE form_key=?").bind(key).first();
+    if (!row || new URL(row.url).protocol !== "https:") return problem(404, "연결된 원본을 찾지 못했어요.");
+    return new Response(null, { status: 307, headers: { Location: row.url, "Cache-Control": "no-store" } });
+  }
+  if (method === "GET" && path === TEAM + "/forms") {
+    return json({ items: await publicFormItems(env) });
   }
   if (method === "GET" && path.startsWith(TEAM + "/form-source/")) {
     const key = path.slice((TEAM + "/form-source/").length);
