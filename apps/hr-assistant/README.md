@@ -12,6 +12,9 @@
 
 ## 팀 Git만 받아서 시연하기
 
+Windows에서는 저장소 최상위의 `START-KLINK.cmd`를 실행할 수 있습니다.
+Python 3.11과 Node.js 22.12 이상이 설치되어 있으면 서버 패키지와 화면을 준비해 로컬 시연을 시작합니다.
+
 Python 3.11과 Node.js 22.12 이상에서 `apps/hr-assistant` 폴더를 열고 실행합니다.
 
 ```powershell
@@ -58,6 +61,19 @@ macOS와 Linux에서는 `.venv/bin/python`을 사용합니다. 실행이 끝나�
 ### 팀 복제본에서 동일 구동
 
 다른 PC에 필요한 Git 파일, 자료 ZIP, 모델 파일은 [재현 파일 목록](../../docs/klink-8890-reproduction-files.xlsx)에서 확인할 수 있습니다.
+
+Windows에서 사용 권한이 확인된 자료 ZIP과 비공개 설정 파일을 준비한 뒤 저장소 최상위에서 실행합니다.
+
+```powershell
+./START-KLINK.cmd --assets "C:/KLINK-assets/KLINK-8890-local-reproduction-assets.zip" --model-env-file "C:/KLINK-settings/.env"
+```
+
+- ZIP 또는 이미 풀어 둔 자료 폴더를 지정할 수 있습니다. 실행기가 파일 목록과 SHA-256을 대조합니다.
+- [GPT 설정 예시](demo-data/.env.example)에서 키 이름과 모델을 확인할 수 있습니다. 본인 계정의 키를 비공개 파일에 입력하거나 콘솔의 숨김 입력을 사용합니다.
+- 실행기가 서버와 DirectML 패키지를 설치하고, 검증된 BGE-M3 모델 파일을 준비한 뒤 로컬 시연을 시작합니다. 전체 시연에는 DirectML에서 인식되는 NVIDIA GPU가 필요합니다.
+- 팀이 공유할 수 있는 기본 시연은 자료 ZIP 없이 `START-KLINK.cmd`를 실행합니다. 공개 법령과 법규 별지 PDF 2개, K:LINK 양식, 가상 직원 데이터를 사용할 수 있습니다.
+
+아래는 같은 설정을 단계별로 실행하는 방법입니다.
 
 1. 팀 Git의 이 브랜치를 받고 `apps/hr-assistant`에서 위의 Python 패키지 설치와 화면 빌드를 진행합니다.
 2. 사용 권한이 확인된 자료 묶음을 풀어 같은 상위 폴더에 `forms/`와 `rag/`를 둡니다. 규정 원본은 `rag/source-originals/`에 파일의 SHA-256을 이름으로 보관합니다.
