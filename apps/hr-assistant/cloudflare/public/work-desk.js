@@ -228,13 +228,18 @@ function drawMail(area, draft, onChanged) {
 
 function drawPublicRules(area, rules, heading = "공개 법령 근거") {
   put(area, "h3", heading);
+  const sources = document.createElement("details");
+  sources.open = true;
+  put(sources, "summary", "근거 및 출처");
+  const list = put(sources, "ul", "");
   for (const rule of rules) {
     put(area, "p", rule.summary);
-    const reference = put(area, "a", rule.title);
+    const reference = put(put(list, "li", ""), "a", rule.title);
     reference.href = rule.url;
     reference.target = "_blank";
     reference.rel = "noreferrer";
   }
+  area.append(sources);
 }
 
 export function drawWelfare(area, result) {
@@ -302,6 +307,10 @@ function draw(result, item, area = el("desk-result"), actions = deskActions) {
   if (result.kind === "form_sources") {
     put(area, "h3", "게시기관 양식");
     drawFormLinks(put(area, "ul", ""), result.items);
+    if (result.word_template) {
+      const { title, ...selector } = result.word_template;
+      button(area, "K:LINK 작성용 Word 양식 내려받기", () => saveWord({ ...selector, blank: true }, title + " 양식"));
+    }
     return;
   }
   if (result.kind === "welfare_recommendations") {
@@ -425,6 +434,7 @@ function draw(result, item, area = el("desk-result"), actions = deskActions) {
   controlsArea.className = "action-line";
   const selector = report ? { profile: result.profile } : { template: result.template };
   button(controlsArea, "Word 내려받기", () => saveWord({ ...selector, values: read() }, spec.title));
+  button(controlsArea, "작성용 Word 양식 내려받기", () => saveWord({ ...selector, blank: true }, spec.title + " 양식"));
   if (result.template === "job_post") {
     button(controlsArea, "시연 접수 링크 열기", async () => {
       if (!confirm("이 공고의 시연 지원 페이지를 만들까요? 링크를 받는 사람은 시연 PDF를 접수할 수 있습니다.")) return;

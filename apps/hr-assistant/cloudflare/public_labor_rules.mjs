@@ -17,6 +17,11 @@ const RULES = [
     summary: "근로계약을 체결하거나 조건을 변경할 때 임금, 소정근로시간, 휴일, 연차 유급휴가 등을 명시해야 합니다. 임금의 구성 항목·계산방법·지급방법과 법에서 정한 주요 근로조건은 서면이나 전자문서로 교부합니다.",
   },
   {
+    act: LABOR, article: "18", title: "단시간근로자의 근로조건",
+    topic: /(?:단시간|초단시간)\s*근로|주\s*\d{1,2}\s*시간.{0,18}(?:주휴|연차|유급휴일)|(?:주휴|연차).{0,18}주\s*\d{1,2}\s*시간/u,
+    summary: "4주 평균 주 소정근로시간이 15시간 미만이면 법정 유급휴일과 연차유급휴가 규정이 적용되지 않습니다. 근로기간이 4주보다 짧으면 실제 근로기간으로 평균을 냅니다. 단시간근로자의 근로조건은 같은 종류의 업무를 하는 통상 근로자의 근로시간을 기준으로 비례 산정합니다.",
+  },
+  {
     act: LABOR, article: "26", title: "해고의 예고",
     topic: /해고.{0,16}(?:예고|통보\s*기한|30일)|해고\s*예고수당/u,
     summary: "사용자는 원칙적으로 30일 전에 해고를 예고해야 합니다. 30일 전에 예고하지 않았다면 30일분 이상의 통상임금을 지급합니다. 계속근로 3개월 미만, 재해로 사업 지속이 불가능한 경우 등은 조문의 예외를 확인해야 합니다.",
@@ -85,6 +90,10 @@ const RULES = [
     act: LABOR, article: "74", title: "임산부의 보호",
     topic: /(?<!(?:배우자|남편)\s*(?:의\s*)?)출산\s*(?:전후\s*)?휴가|(?<!출)산전\s*후?\s*휴가|미숙아.{0,14}(?:출산|휴가)|임산부.{0,20}(?:휴가|보호)/u,
     summary: "출산 전후를 합쳐 기본 90일, 미숙아를 출산한 경우 100일, 한 번에 둘 이상을 임신한 경우 120일의 휴가를 부여합니다. 출산 후 기간은 최소 45일이며, 한 번에 둘 이상을 임신한 경우 최소 60일입니다.",
+    focus: {
+      topic: /(?:임신|임산부|임신기).{0,28}(?:시간\s*(?:단축|줄)|하루\s*(?:두|2)\s*시간)|(?:근로|근무)\s*시간\s*단축.{0,14}임신/u,
+      summary: "임신 12주 이내 또는 32주 이후에 하루 2시간의 근로시간 단축을 신청할 수 있습니다. 고용노동부령이 정한 유산·조산 위험이 있는 근로자는 임신 전 기간에 신청할 수 있습니다. 하루 근로시간이 8시간 미만이면 6시간이 되도록 단축할 수 있고, 단축을 이유로 임금을 깎을 수 없습니다.",
+    },
   },
   {
     act: LABOR, article: "76-3", title: "직장 내 괴롭힘 발생 시 조치",
@@ -132,6 +141,11 @@ const RULES = [
     summary: "배우자의 임신과 출산을 이유로 휴가 사용을 알리면 20일의 유급휴가가 주어집니다. 출산예정일 50일 전부터 사용할 수 있고, 출산한 날부터 120일이 지난 뒤에는 사용할 수 없습니다. 세 번까지 나누어 사용할 수 있습니다.",
   },
   {
+    act: FAMILY, article: "18-3", title: "난임치료휴가",
+    topic: /난임\s*(?:치료\s*)?(?:휴가|일수|유급)|(?:인공수정|체외수정|시험관).{0,15}휴가/u,
+    summary: "난임치료를 위해 청구하면 연간 최대 6일을 사용할 수 있고, 처음 4일은 유급입니다. 사업 운영에 중대한 지장이 있는 경우에는 근로자와 협의해 시기를 바꿀 수 있습니다. 사용을 이유로 한 불리한 처우나 근로자의 의사에 반한 정보 공개는 금지됩니다.",
+  },
+  {
     act: FAMILY, article: "19", title: "육아휴직",
     topic: /육아\s*휴직/u,
     summary: "만 8세 이하이거나 초등학교 2학년 이하인 자녀를 돌보기 위한 육아휴직은 기본 1년 이내입니다. 같은 자녀에 대해 부모가 각 3개월 이상 사용한 경우, 한부모, 고용노동부령상 장애아동의 부모는 6개월 이내에서 추가로 사용할 수 있습니다. 임신 중 근로자와 임신 중 배우자 돌봄에 관한 조건도 조문에서 확인할 수 있습니다.",
@@ -140,6 +154,11 @@ const RULES = [
     act: FAMILY, article: "19-2", title: "육아기 근로시간 단축",
     topic: /육아.{0,10}(?:근로|근무)?\s*시간\s*단축|육아기.{0,12}단축/u,
     summary: "만 12세 이하이거나 초등학교 6학년 이하인 자녀를 양육할 때 신청할 수 있습니다. 단축 후에는 한 주 15~35시간이고, 기본 기간은 1년 이내입니다. 기본 육아휴직 미사용분의 두 배를 가산할 수 있으며 거절 사유는 시행령을 확인합니다.",
+  },
+  {
+    act: FAMILY, article: "19-4", title: "육아휴직과 육아기 근로시간 단축의 분할 사용",
+    topic: /육아\s*휴직.{0,20}(?:나눠|나누|분할|몇\s*번|몇\s*회)|육아기.{0,24}단축.{0,23}(?:나눠|나누|분할|1\s*개월)/u,
+    summary: "육아휴직은 최대 세 번 나눌 수 있으며, 법에서 정한 임신 중 사용 등은 분할 횟수에서 제외합니다. 육아기 근로시간 단축을 나눠 쓸 때는 한 번에 1개월 이상이 기준입니다. 근로계약이 먼저 끝나는 기간제근로자는 남은 계약기간을 적용합니다.",
   },
   {
     act: FAMILY, article: "22-2", title: "가족 돌봄 지원",
@@ -152,11 +171,15 @@ const ARTICLE = /제\s*(\d{1,3})\s*조(?:\s*의\s*(\d{1,2}))?/gu;
 const OTHER_LEGAL_INSTRUMENT = /(?:법(?:률)?|시행령|시행규칙|조례|규칙|훈령)\s*(?:의|상|에서)?\s*$/u;
 const COMPANY = /한전|한국전력|KEPCO|사규|사내\s*규정|(?:우리\s*)?회사\s*(?:내부\s*)?(?:규정|정책)/iu;
 const EXPLICIT = /법령|법률|법정|법적|조문|(?:교부|발급)\s*의무|필수\s*(?:항목|기재)|제\s*\d{1,3}\s*조/u;
-const QUESTION = /기준|어떻게|얼마|언제|발생|부여|휴게|반환|청산|한도|요건|조건|대상|몇|며칠|의무|기한|가능|근거|규정|걸려|알려|설명|지급|차이|절차|돼|되나|될까/u;
+const QUESTION = /기준|어떻게|얼마|언제|발생|부여|휴게|반환|청산|한도|요건|조건|대상|몇|며칠|의무|기한|가능|근거|규정|걸려|알려|설명|지급|차이|절차|있나요|수\s*있|돼|되나|될까|[?？]\s*$/u;
 const SELF_RECORD = /잔여|잔액|남은|남았|명세서\s*(?:조회|보여)|수당\s*지급\s*내역/u;
 
 export function isPublicLawRequest(text) {
   return EXPLICIT.test(text) || ACTS.some(({ match }) => match.test(text));
+}
+
+function matchesTopic(rule, text) {
+  return rule.topic.test(text) || Boolean(rule.focus?.topic.test(text));
 }
 
 export function publicRuleAnswer(text, { companyBaseline = false } = {}) {
@@ -177,21 +200,21 @@ export function publicRuleAnswer(text, { companyBaseline = false } = {}) {
         (actMentions.length === 1 ? actMentions[0].act : null);
       const matching = RULES.filter(({ act, article }) => article === number && (!named || act === named));
       if (matching.length <= 1) return matching;
-      const topical = matching.filter(({ topic }) => topic.test(text));
+      const topical = matching.filter((rule) => matchesTopic(rule, text));
       return topical.length === 1 ? topical : [];
     })
-    : RULES.filter(({ act, topic }) => topic.test(text) &&
-      (!actMentions.length || actMentions.some((named) => named.act === act)));
+    : RULES.filter((rule) => matchesTopic(rule, text) &&
+      (!actMentions.length || actMentions.some((named) => named.act === rule.act)));
   if (!rules.length) return null;
   return {
     kind: "public_rules",
-    rules: [...new Set(rules)].slice(0, 5).map(({ act, article, title, summary }) => {
+    rules: [...new Set(rules)].slice(0, 5).map(({ act, article, title, summary, focus }) => {
       const [main, sub] = article.split("-");
       const section = "제" + main + "조" + (sub ? "의" + sub : "");
       const query = new URLSearchParams({ lsNm: act.name, joLnkStr: section, mode: "11", print: "print" });
       return {
         title: act.name + " " + section + " · " + title,
-        summary,
+        summary: focus?.topic.test(text) ? focus.summary : summary,
         url: "https://www.law.go.kr/LSW/lsLinkProc.do?" + query,
       };
     }),

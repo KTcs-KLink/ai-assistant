@@ -112,18 +112,19 @@ function makeWord(body) {
   return zip([["[Content_Types].xml", CONTENT_TYPES], ["_rels/.rels", RELS], ["word/document.xml", DOC_START + body + DOC_END]]);
 }
 
-export function reportWord(profile, fields) {
+export function reportWord(profile, fields, { blank = false } = {}) {
   let body = wordParagraph(profile.title, "title") + wordParagraph(profile.overview_title, "heading") +
     wordTable(profile.details.map((item) => [item.label, fields[item.key]]), [1750, 7880]);
   for (const section of profile.sections) {
     const lines = (fields[section.key] ?? "").split("\n").map((line) => line.replace(/^\s*[-•]\s*/, "").trim()).filter(Boolean);
-    if (lines.length === 0) continue;
+    if (lines.length === 0 && !blank) continue;
     body += wordParagraph(section.label, "heading");
     if (section.columns.length) {
       const widths = section.columns.map(() => Math.floor(9630 / section.columns.length));
-      body += wordTable(tableContents(section, lines), widths, true);
+      const rows = lines.length ? lines : [""];
+      body += wordTable(tableContents(section, rows), widths, true);
     } else {
-      body += lines.map((line) => wordParagraph("• " + line)).join("");
+      body += lines.length ? lines.map((line) => wordParagraph("• " + line)).join("") : wordParagraph("");
     }
   }
   if (fields.review) body += wordParagraph("확인 사항", "heading") + wordParagraph(fields.review);

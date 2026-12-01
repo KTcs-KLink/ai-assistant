@@ -249,7 +249,17 @@ async function assistant(request, env, current, forward, profile, json, problem,
   if (FORM_LOOKUP.test(text) && /원본|게시기관|게시처|공식\s*(?:양식|서식)/u.test(text) &&
       !/(?:작성|만들|채워|기입|채우)/u.test(text) &&
       /목록|보여|조회|다운로드|내려받|확인|찾아|링크|(?:원본|양식|서식)\s*(?:을?\s*줘|주세요)?[.!?]*$/u.test(text)) {
-    return json(await publisherForms(env, text));
+    const result = await publisherForms(env, text);
+    const report = reportChoice(text);
+    const reportSpec = reportType(forward, report);
+    if (reportSpec) {
+      result.word_template = { profile: report, title: reportSpec.title };
+    } else {
+      const template = chooseForm(forward, text);
+      const spec = workTemplate(forward, template);
+      if (spec && permitted(spec, current)) result.word_template = { template, title: spec.title };
+    }
+    return json(result);
   }
   if (/승인\s*수당\s*원장|수당\s*(?:조정|반영)\s*내역/u.test(text)) {
     return json({ kind: "record", record: await ledgerView(env, current.username, "승인 수당 원장") });
@@ -473,6 +483,10 @@ export async function portalApi(request, env, current, now, path, json, problem,
     const input = await readInput(request, 35000);
     const spec = reportType(forward, input?.profile);
     if (spec) {
+      if (input.blank === true) {
+        const values = reportValues(spec, {}, profile);
+        return attachment(reportWord(spec, values, { blank: true }), input.profile + "-template.docx", DOCUMENT_CONTENT);
+      }
       const values = reportValues(spec, input.values, profile);
       if (!values) return problem(422, "보고서 입력을 확인해 주세요.");
       const missing = reportMissing(spec, values);
@@ -482,6 +496,9 @@ export async function portalApi(request, env, current, now, path, json, problem,
     const form = workTemplate(forward, input?.template);
     if (!form) return problem(404, "양식을 찾지 못했어요.");
     if (!permitted(form, current)) return problem(403, "인사담당자 권한이 필요합니다.");
+    if (input.blank === true) {
+      return attachment(formWord(form, {}, profile, "작성용 양식"), input.template + "-template.docx", DOCUMENT_CONTENT);
+    }
     const { fields, issues } = validateForm(form, input.values);
     if (issues.length) return problem(422, "확인할 항목 · " + issues.join(", "));
     return attachment(formWord(form, fields, profile, "작성"), input.template + ".docx", DOCUMENT_CONTENT);
