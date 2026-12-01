@@ -41,6 +41,7 @@ import { useHr } from "./HrContext";
 import { currentSource } from "./HrKnowledge";
 import { RetrievalConnection } from "./RetrievalView";
 import { WorkspaceDialog } from "./HrWorkspaceShell";
+import { isWorkCampusView, WorkCampusLink, WorkCampusPanel } from "./WorkCampusLink";
 import { DeskSourceReader, DeskWelcome, EmployeeDeskLayout } from "./EmployeeDesk";
 import { AssistantAnswer, answerForCopy } from "./AssistantAnswer";
 import {
@@ -179,6 +180,7 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
   const location = useLocation(),
     navigate = useNavigate();
   const desk = location.pathname.replace(/\/$/, '') === '/hr/desk';
+  const campusOpen = isWorkCampusView(location.search);
   const [deskRulesOnly, setDeskRulesOnly] = useState(initial?.deskRulesOnly ?? false);
   const rulesComposer = desk && deskRulesOnly;
   const incomingTemplate = host ? new URLSearchParams(location.search).get('form') : null;
@@ -1581,7 +1583,10 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
   const content = <>
       {!desk && <header className="sa-page-header">
         <div>
-          <h1>AI 업무 도우미</h1>
+          <div className="sa-page-heading">
+            <h1>AI 업무 도우미</h1>
+            <WorkCampusLink className="work-campus-entry" />
+          </div>
           <p>{companySession ? '본인 인사정보와 회사 승인 규정을 대조해 복지를 확인하세요.'
             : hasPersonalWork ? '규정 질문부터 본인 기록 조회와 업무 신청까지 한 대화에서 진행하세요.'
             : '한전 규정을 확인하고, 직접 입력한 내용으로 계산하거나 신청서 초안을 작성하세요.'}</p>
@@ -1842,5 +1847,8 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
       onAlerts={() => askFromDesk('내 업무 알림 보여줘', false)} onJump={jump} onHistory={() => setQuestionListOpen(true)}>
       {content}
     </EmployeeDeskLayout>
-  ) : <div className="sa-assistant">{content}</div>, host);
+  ) : <div className="sa-assistant">
+    {campusOpen && <WorkCampusPanel returnLabel="채팅으로 돌아가기" />}
+    <div className="sa-chat-view" hidden={campusOpen}>{content}</div>
+  </div>, host);
 }

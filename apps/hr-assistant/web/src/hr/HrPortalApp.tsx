@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
-import { WorkCampusLink } from "./WorkCampusLink";
+import { isWorkCampusView, WorkCampusLink, WorkCampusPanel } from "./WorkCampusLink";
 import {
   Link,
   NavLink,
@@ -360,7 +360,8 @@ function HrShell() {
 function HrLogin() {
   const { state, session, busy, startDemo, loginPersonal, loginCompanyWelfare, refresh, notice, errors } = useHr(),
     navigate = useNavigate();
-  const view = new URLSearchParams(useLocation().search).get('view');
+  const { search } = useLocation();
+  const view = new URLSearchParams(search).get('view');
   const welfareView = view === 'welfare';
   const welfarePersonalView = view === 'welfare-personal';
   const deskView = view === 'desk';
@@ -396,6 +397,7 @@ function HrLogin() {
       .catch(() => { if (!controller.signal.aborted) setCompanyConnection('unavailable'); });
     return () => controller.abort();
   }, [companyView]);
+  if (isWorkCampusView(search)) return <main className="work-campus-login-page"><WorkCampusPanel returnLabel="로그인으로 돌아가기" /></main>;
   if (state === 'connected' && (deskView ? session?.mode === 'demo' && session.data_scope === 'SELF' : companyView ? session?.mode === 'supabase' : !personalView || session?.data_scope === 'SELF')) {
     return <Navigate replace to={destination} />;
   }
@@ -485,6 +487,7 @@ function HrLogin() {
         <p>
           {fixedAccount ? `${fixedAccount}로 로그인하면 직원 업무와 인사담당자 업무를 한 곳에서 이용할 수 있습니다.` : '개인 아이디로 로그인하면 본인 자료와 규정 답변을 한 대화에서 확인할 수 있습니다.'}
         </p>
+        <WorkCampusLink className="work-campus-entry" />
         <form className="hr-personal-login" aria-label="개인 아이디 로그인" onSubmit={signIn}>
           {!welfarePersonalView && <PersonalLoginChoices accounts={loginAccounts} selected={username} choose={chooseAccount}
             disabled={busy || state === 'loading' || state === 'offline'} />}
@@ -508,7 +511,6 @@ function HrLogin() {
           <ArrowRight size={17} />
         </button>}
         {personalView && !welfarePersonalView && state === 'connected' && <Link className="p-text-link" to="/hr">대시보드로 돌아가기</Link>}
-        <WorkCampusLink className="p-text-link" />
         <Link className="p-text-link" to="/hr/benefits">
           <BookOpen size={18} /> 한전 원문으로 복지 보기
         </Link>
