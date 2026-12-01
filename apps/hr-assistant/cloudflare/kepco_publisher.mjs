@@ -28,14 +28,20 @@ function compact(value) {
   return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 }
 
+function publisherLinks(titles) {
+  return titles.map((title) => ({ title, url: BOARD + "?" + new URLSearchParams({ s_word: title, s_field: "ALL" }) }));
+}
+
 export function kepcoPublisherReference(text, hasStatute = false) {
   if (!/한전|한국전력|KEPCO/iu.test(text)) return null;
   const query = compact(text);
   const exact = DOCUMENTS.filter((title) => query.includes(compact(title))).sort((a, b) => b.length - a.length);
+  const catalog = /(?:한전|한국전력(?:공사)?|KEPCO)(?:의)?(?:공개|전체)?(?:인사)?(?:사규|규정|원문)(?:원문)?(?:42건)?(?:전체)?(?:목록|리스트|전부|모두|42건)/iu;
+  if (!exact.length && catalog.test(query)) {
+    return { kind: "kepco_publisher_links", catalog: true, links: publisherLinks(DOCUMENTS), publisher_url: BOARD };
+  }
   if (!exact.length && !hasStatute && !/규정|사규|규칙|지침|세칙|원문|기준|근거|절차/u.test(text)) return null;
   const titles = exact.length ? exact : TOPICS.filter(([pattern]) => pattern.test(text)).flatMap(([, documents]) => documents);
-  const links = [...new Set(titles)].slice(0, 4).map((title) => ({
-    title, url: BOARD + "?" + new URLSearchParams({ s_word: title, s_field: "ALL" }),
-  }));
+  const links = publisherLinks([...new Set(titles)].slice(0, 4));
   return { kind: "kepco_publisher_links", links, publisher_url: BOARD };
 }

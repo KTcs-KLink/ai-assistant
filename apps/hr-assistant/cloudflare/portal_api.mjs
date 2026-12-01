@@ -16,6 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const BAD_TEXT = /[\x00-\x08\x0b-\x1f\x7f\uFFFE\uFFFF]|\b(?:AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,})\b|\d{6}[- ]?\d{7}/u;
 const DOCUMENT_CONTENT = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const LABELS = { submitted: "접수", returned: "보완 요청", approved: "검토 승인", cancelled: "취소" };
+const FORM_LOOKUP = /양식|서식|신청서|증명서|공고문|보고서|회의록|체크리스트|점검표/u;
 const FIRST_DAY = [
   { key: "time", label: "출근 시간", pattern: /^(?:첫[ \t]*출근[ \t]*)?(?:출근[ \t]*)?시간[ \t]*[:：][ \t]*(.+)$/mu },
   { key: "place", label: "출근 장소", pattern: /^(?:첫[ \t]*출근[ \t]*)?(?:출근[ \t]*)?장소[ \t]*[:：][ \t]*(.+)$/mu },
@@ -181,6 +182,21 @@ function attachment(content, filename, media) {
   } });
 }
 
+async function publisherForms(env, text) {
+  const all = await publicFormItems(env);
+  const terms = text.normalize("NFKC").toLowerCase()
+    .replace(/주간\s*회의/gu, "주간")
+    .replace(/원본|공식|게시기관|게시처|목록|리스트|전부|전체|보여|다운로드|내려받기?|확인해|조회해|찾아|링크|주세요|줘|양식|서식/gu, " ")
+    .split(/[^\p{L}\p{N}]+/u)
+    .map((word) => word.replace(/(?:을|를|의)$/u, ""))
+    .filter((word) => word.length > 1);
+  const matches = terms.length ? all.filter((item) => {
+    const title = item.title.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    return terms.every((word) => title.includes(word));
+  }) : all;
+  return { kind: "form_sources", items: matches.length ? matches : all };
+}
+
 async function onboardingPreview(env, current, text, hireNumber, json, problem) {
   if (current.role !== "hr_staff") return problem(403, "입사 안내에는 인사담당자 권한이 필요합니다.");
   const provided = Object.fromEntries(FIRST_DAY.map(({ key, pattern }) => [key, clean(text.match(pattern)?.[1] ?? "", 240)]));
@@ -230,9 +246,10 @@ async function assistant(request, env, current, forward, profile, json, problem,
   if (input.hire_number !== undefined || /첫\s*출근\s*안내|입사\s*안내\s*(?:메일|이메일)|온보딩\s*(?:메일|이메일)/u.test(text)) {
     return onboardingPreview(env, current, text, input.hire_number, json, problem);
   }
-  if (/(?:원본|공식|게시기관).{0,10}(?:양식|서식)|(?:양식|서식).{0,10}(?:원본|게시처)/u.test(text)
-      && /목록|보여|조회|다운로드|내려받|확인|찾아|(?:양식|서식)\s*(?:다\s*)?(?:줘|주세요)[.!?]*$/u.test(text)) {
-    return json({ kind: "form_sources", items: await publicFormItems(env) });
+  if (FORM_LOOKUP.test(text) && /원본|게시기관|게시처|공식\s*(?:양식|서식)/u.test(text) &&
+      !/(?:작성|만들|채워|기입|채우)/u.test(text) &&
+      /목록|보여|조회|다운로드|내려받|확인|찾아|링크|(?:원본|양식|서식)\s*(?:을?\s*줘|주세요)?[.!?]*$/u.test(text)) {
+    return json(await publisherForms(env, text));
   }
   if (/승인\s*수당\s*원장|수당\s*(?:조정|반영)\s*내역/u.test(text)) {
     return json({ kind: "record", record: await ledgerView(env, current.username, "승인 수당 원장") });
@@ -269,6 +286,7 @@ async function assistant(request, env, current, forward, profile, json, problem,
   const companyLaw = /한전|한국전력|KEPCO/iu.test(text) ? publicRuleAnswer(text, { companyBaseline: true }) : null;
   const kepco = kepcoPublisherReference(text, Boolean(companyLaw));
   if (kepco) {
+    if (kepco.catalog) return json(kepco);
     const sources = await findCorporateSources(text);
     if (!sources.length) return json({ ...kepco, statute_rules: companyLaw?.rules ?? [] });
     return json({ kind: "kepco_sources", sources: sources.slice(0, 3).map((source) => ({
