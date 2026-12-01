@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>K:LINK 팀 포털</title>
   <link rel="stylesheet" href="/cloud-demo.css">
+  <script type="module" src="/work-campus.js"></script>
 </head>
 <body>
 <main class="team-home">
@@ -18,9 +19,14 @@
   <section class="campus-entry" aria-labelledby="campus-title">
     <h2 id="campus-title">신입사원 실무 온보딩</h2>
     <p>3D 사무실에서 5개 부서의 15개 업무를 실습하세요.</p>
-    <a class="campus-link" href="https://klink-work-campus.skkuaws0229.chatgpt.site/?view=campus"
-      target="_blank" rel="noopener noreferrer">3D 온보딩</a>
+    <button id="campus-open" class="campus-link" type="button" aria-haspopup="dialog">3D 온보딩</button>
   </section>
 </main>
+<dialog id="campus-panel" aria-labelledby="campus-panel-title">
+  <header class="campus-panel-header">
+    <h2 id="campus-panel-title">3D 온보딩</h2>
+    <form method="dialog"><button autofocus>팀 포털로 돌아가기</button></form>
+  </header>
+</dialog>
 </body>
 </html>

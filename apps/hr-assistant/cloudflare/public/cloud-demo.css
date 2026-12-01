@@ -26,6 +26,25 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   text-decoration: none;
 }
 .campus-link:hover { background: #133e5e; }
+#campus-panel {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(1440px, calc(100% - 1rem));
+  height: calc(100dvh - 1rem);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #ccd6df;
+  border-radius: 12px;
+}
+#campus-panel[open] { display: flex; flex-direction: column; }
+#campus-panel::backdrop { background: rgb(23 41 61 / 55%); }
+.campus-panel-header { align-items: center; gap: .5rem; margin: 0; padding: .65rem 1rem; }
+.campus-panel-header h2 { margin: 0; }
+.campus-panel-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: #eef2f6; }
 .team-home { width: min(880px, calc(100% - 2rem)); margin-block: clamp(1.5rem, 5vw, 4rem); }
 .team-home header { align-items: center; margin-bottom: 1.5rem; }
 .campus-entry { padding: clamp(1.5rem, 5vw, 3.5rem); }

@@ -7,6 +7,7 @@
   <title>K:LINK 인사 업무</title>
   <link rel="stylesheet" href="/cloud-demo.css">
   <script type="module" src="/cloud-demo.js"></script>
+  <script type="module" src="/work-campus.js"></script>
 </head>
 <body>
 <main>
@@ -16,8 +17,7 @@
     </div>
     <nav class="portal-actions" aria-label="팀 포털 바로가기">
       <a class="portal-link" href="/">팀 포털</a>
-      <a class="campus-link" href="https://klink-work-campus.skkuaws0229.chatgpt.site/?view=campus"
-        target="_blank" rel="noopener noreferrer">3D 온보딩</a>
+      <button id="campus-open" class="campus-link" type="button" aria-haspopup="dialog">3D 온보딩</button>
       <button id="logout" hidden>로그아웃</button>
     </nav>
   </header>
@@ -108,5 +108,11 @@
     </div>
   </div>
 </main>
+<dialog id="campus-panel" aria-labelledby="campus-panel-title">
+  <header class="campus-panel-header">
+    <h2 id="campus-panel-title">3D 온보딩</h2>
+    <form method="dialog"><button autofocus data-campus-return>로그인으로 돌아가기</button></form>
+  </header>
+</dialog>
 </body>
 </html>
