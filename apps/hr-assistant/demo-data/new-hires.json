@@ -1,0 +1,106 @@
+{
+  "synthetic": true,
+  "starts_on": "2026-11-30",
+  "entries": [
+    {
+      "hire_number": "DEMO-NEW-20261130-01",
+      "name": "김다온",
+      "department": "고객지원팀",
+      "job_title": "고객 상담",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:00",
+      "first_day_place": "시연 교육장",
+      "preparation": "입사 안내문 확인"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-02",
+      "name": "이로운",
+      "department": "운영지원팀",
+      "job_title": "서비스 운영",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:00",
+      "first_day_place": "시연 교육장",
+      "preparation": "입사 안내문 확인"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-03",
+      "name": "박해솔",
+      "department": "업무지원팀",
+      "job_title": "업무 운영 지원",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:00",
+      "first_day_place": "시연 교육장",
+      "preparation": "입사 안내문 확인"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-04",
+      "name": "최하린",
+      "department": "인사운영팀",
+      "job_title": "인사 운영 지원",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:00",
+      "first_day_place": "시연 교육장",
+      "preparation": "입사 안내문 확인"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-05",
+      "name": "정서우",
+      "department": "교육운영팀",
+      "job_title": "직원 교육 운영",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:00",
+      "first_day_place": "시연 교육장",
+      "preparation": "입사 안내문 확인"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-06",
+      "name": "강온유",
+      "department": "품질관리팀",
+      "job_title": "상담 품질 점검",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:30",
+      "first_day_place": "시연 교육장",
+      "preparation": "없음"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-07",
+      "name": "윤채원",
+      "department": "데이터운영팀",
+      "job_title": "운영 지표 관리",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:30",
+      "first_day_place": "시연 교육장",
+      "preparation": "없음"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-08",
+      "name": "오지안",
+      "department": "정보보안팀",
+      "job_title": "접근 권한 관리",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:30",
+      "first_day_place": "시연 교육장",
+      "preparation": "없음"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-09",
+      "name": "한시우",
+      "department": "재무회계팀",
+      "job_title": "회계 업무 지원",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:30",
+      "first_day_place": "시연 교육장",
+      "preparation": "없음"
+    },
+    {
+      "hire_number": "DEMO-NEW-20261130-10",
+      "name": "임하준",
+      "department": "서비스기획팀",
+      "job_title": "서비스 기획 지원",
+      "starts_on": "2026-11-30",
+      "first_day_time": "09:30",
+      "first_day_place": "시연 교육장",
+      "preparation": "없음"
+    }
+  ]
+}

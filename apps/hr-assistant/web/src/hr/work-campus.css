@@ -1,0 +1,74 @@
+.work-campus-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 36px;
+  border: 1px solid #c7d8ec;
+  border-radius: 7px;
+  padding: 6px 11px;
+  background: #f5f9ff;
+  color: #23528a;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.work-campus-entry:hover {
+  background: #eaf3ff;
+  color: #173c69;
+}
+
+.work-campus-entry:focus-visible {
+  outline: 2px solid #3870ac;
+  outline-offset: 2px;
+}
+
+.hr-login .work-campus-entry {
+  margin-bottom: 12px;
+}
+
+.work-campus-login-page {
+  display: flex;
+  min-height: 100dvh;
+  padding: clamp(8px, 2vw, 24px);
+  background: #f4f6f9;
+}
+
+.work-campus {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #dfe6ef;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.work-campus-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #dfe6ef;
+}
+
+.work-campus-header h1 {
+  margin: 0;
+  color: #263c55;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.work-campus-frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #eef3f7;
+}

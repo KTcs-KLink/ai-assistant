@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>K:LINK 팀 포털</title>
+  <link rel="stylesheet" href="/cloud-demo.css">
+  <script type="module" src="/work-campus.js"></script>
+</head>
+<body>
+<main class="team-home">
+  <header>
+    <h1>K:LINK 팀 포털</h1>
+    <nav class="portal-actions" aria-label="팀 포털 메뉴">
+      <a class="portal-link" href="/hr/assistant">인사 채팅</a>
+      <a class="portal-link" href="/hr">인사 업무</a>
+    </nav>
+  </header>
+  <section class="campus-entry" aria-labelledby="campus-title">
+    <h2 id="campus-title">신입사원 실무 온보딩</h2>
+    <p>3D 사무실에서 5개 부서의 15개 업무를 실습하세요.</p>
+    <button id="campus-open" class="campus-link" type="button" aria-haspopup="dialog">3D 온보딩</button>
+  </section>
+</main>
+<dialog id="campus-panel" aria-labelledby="campus-panel-title">
+  <header class="campus-panel-header">
+    <h2 id="campus-panel-title">3D 온보딩</h2>
+    <form method="dialog"><button autofocus>팀 포털로 돌아가기</button></form>
+  </header>
+</dialog>
+</body>
+</html>

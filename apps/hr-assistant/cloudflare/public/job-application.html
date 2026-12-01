@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>K:LINK 시연 지원 접수</title>
+  <link rel="stylesheet" href="/cloud-demo.css">
+  <script type="module" src="/job-application.js"></script>
+</head>
+<body>
+<main>
+  <section>
+    <h1 id="job-title">K:LINK 시연 지원 접수</h1>
+    <p id="job-meta"></p>
+    <dl id="job-info"></dl>
+    <p id="job-result" role="status"></p>
+    <form id="application" hidden enctype="multipart/form-data">
+      <label>시연 지원자 이름<input name="name" required maxlength="60"></label>
+      <label>시연 이메일<input name="email" type="email" placeholder="candidate@example.test" required maxlength="160"></label>
+      <label>시연 지원서 PDF<input name="documents" type="file" accept=".pdf,application/pdf" multiple required></label>
+      <p>PDF는 한 파일당 최대 512KB까지 첨부할 수 있습니다.</p>
+      <label class="check"><input type="checkbox" name="confirmed" value="yes" required>시연 자료를 제출합니다.</label>
+      <button>시연 지원서 접수</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

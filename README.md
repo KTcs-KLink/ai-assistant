@@ -54,3 +54,7 @@ docs/         화면 흐름, 연동 규격, 개발 문서
 - [조직 소개 및 프로젝트 개요](https://github.com/KTcs-KLink/.github)
 - [조직 협업 가이드](https://github.com/KTcs-KLink/.github/blob/main/CONTRIBUTING.md)
 - [Knowledge MCP](https://github.com/KTcs-KLink/knowledge-mcp)
+
+## 인사 업무 통합 시연
+
+[8890 인사 통합판 실행 안내](apps/hr-assistant/README.md)에서 인사 채팅과 업무별 화면을 로컬에서 실행할 수 있습니다. [업무별 기능과 시연 결과](docs/hr-assistant-feature-inventory.md)

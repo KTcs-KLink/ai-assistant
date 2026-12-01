@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>K:LINK 인사 업무</title>
+  <link rel="stylesheet" href="/cloud-demo.css">
+  <script type="module" src="/cloud-demo.js"></script>
+  <script type="module" src="/work-campus.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>K:LINK 인사 업무</h1>
+    </div>
+    <nav class="portal-actions" aria-label="팀 포털 바로가기">
+      <a class="portal-link" href="/">팀 포털</a>
+      <a class="portal-link" href="/hr/assistant">채팅 전용 화면</a>
+      <button id="campus-open" class="campus-link" type="button" aria-haspopup="dialog">3D 온보딩</button>
+      <button id="logout" hidden>로그아웃</button>
+    </nav>
+  </header>
+  <p id="message" role="status"></p>
+  <section id="sign-in">
+    <h2>시연 로그인</h2>
+    <form id="login">
+      <label>계정<select name="username"><option value="hr.b">일반 사용자</option><option value="hr.a">인사담당자</option><option value="hr.mail">메일 전용 승인자</option></select></label>
+      <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+      <button>로그인</button>
+    </form>
+  </section>
+  <div id="portal" hidden>
+    <p id="role"></p>
+    <section id="work-desk">
+      <h2>인사 업무 채팅</h2>
+      <div class="desk-columns">
+        <div>
+          <form id="desk-form">
+            <label>메모 또는 인사 업무 입력<textarea id="desk-text" rows="6" maxlength="6000" placeholder="회의 메모를 붙여넣거나 필요한 인사 업무를 입력하세요."></textarea></label>
+            <div id="image-drop" class="droparea">
+              <label>사진 첨부<input id="desk-picture" type="file" accept="image/png,image/jpeg,image/bmp,.png,.jpg,.jpeg,.bmp"></label>
+              <span id="desk-file" role="status">여기에 사진을 끌어다 놓을 수도 있습니다.</span>
+              <button id="desk-remove-file" type="button" hidden>첨부 취소</button>
+            </div>
+            <div class="action-line">
+              <button id="desk-send">보내기</button>
+              <label>양식 선택<select id="desk-templates"><option value="">업무 양식</option></select></label>
+            </div>
+          </form>
+          <details id="desk-ocr" hidden><summary>읽은 이미지 내용</summary><pre id="desk-ocr-text"></pre></details>
+        </div>
+        <div id="desk-result" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="document-work">
+      <h2>내 문서 신청</h2>
+      <div id="document-items"></div>
+    </section>
+    <section id="document-review" hidden>
+      <h2>인사 문서 검토</h2>
+      <div id="review-items"></div>
+    </section>
+    <section id="mail-work" hidden>
+      <h2 id="mail-work-title">문의 메일</h2>
+      <div id="mail-work-items"></div>
+    </section>
+    <section id="job-reception" hidden>
+      <h2>시연 채용 접수</h2>
+      <div id="job-reception-items"></div>
+    </section>
+    <div class="grid">
+      <section>
+        <h2>내 복지 추천</h2>
+        <div id="welfare-result" aria-live="polite"></div>
+        <details id="welfare-application">
+          <summary>복지 검토 요청 작성</summary>
+          <form id="welfare">
+            <label>제도명<input name="program" required maxlength="80"></label>
+            <label>시연 신청 사유<input name="reason" required maxlength="300"></label>
+            <button>입력 내용 확인</button>
+          </form>
+        </details>
+        <ul id="requests"></ul>
+      </section>
+      <section>
+        <h2>연장·휴일·야간 수당 참고 계산</h2>
+        <form id="allowance">
+          <label>통상시급<input name="wage" type="number" min="0.01" step="0.01" required></label>
+          <label>근무일 구분<select name="kind"><option value="workday">통상 근무일</option><option value="holiday">휴일</option></select></label>
+          <label>실근무 시간(분)<input name="actual" type="number" min="1" max="1440" required></label>
+          <label>인정 연장 시간(분)<input name="overtime" type="number" min="0" max="1440" value="0" required></label>
+          <label>야간 시간(분)<input name="night" type="number" min="0" max="480" value="0" required></label>
+          <label class="check"><input type="checkbox" name="verified" required>시급과 근무시간을 확인했습니다.</label>
+          <button>계산</button>
+        </form>
+        <output id="calculation" aria-live="polite"></output>
+        <a href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1025590459" target="_blank" rel="noreferrer">근로기준법 제56조</a>
+      </section>
+      <section>
+        <h2>게시기관 양식</h2>
+        <ul id="forms"></ul>
+      </section>
+      <section id="onboarding" hidden>
+        <h2>입사 안내 메일 미리보기</h2>
+        <div id="mail"></div>
+      </section>
+    </div>
+  </div>
+</main>
+<dialog id="campus-panel" aria-labelledby="campus-panel-title">
+  <header class="campus-panel-header">
+    <h2 id="campus-panel-title">3D 온보딩</h2>
+    <form method="dialog"><button autofocus data-campus-return>로그인으로 돌아가기</button></form>
+  </header>
+</dialog>
+</body>
+</html>

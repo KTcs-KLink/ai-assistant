@@ -1,0 +1,566 @@
+.welfare-dashboard,
+.hr-saas .welfare-dialog {
+  --welfare-ink: var(--design-ink, #20354a);
+  --welfare-muted: var(--design-muted, #526579);
+  --welfare-surface: var(--design-surface, #fff);
+  --welfare-line: var(--design-line, #dce4ec);
+  --welfare-accent: var(--design-accent-ink, #234f94);
+  --welfare-tint: color-mix(in srgb, var(--welfare-accent) 7%, var(--welfare-surface));
+  color: var(--welfare-ink);
+}
+
+.welfare-dashboard {
+  max-width: 1320px;
+  margin: 0 auto;
+  font-size: 14px;
+}
+
+.welfare-dashboard h1,
+.welfare-dashboard h2,
+.welfare-dashboard h3,
+.welfare-dialog h3 {
+  color: var(--welfare-ink);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.welfare-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--welfare-line);
+  border-radius: 14px;
+  background: linear-gradient(110deg, var(--welfare-surface) 35%, var(--welfare-tint));
+}
+
+.welfare-hero h1 {
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: 760;
+  letter-spacing: -.055em;
+}
+
+.welfare-hero p {
+  color: var(--welfare-muted);
+  margin: 8px 0 0;
+  line-height: 1.65;
+}
+
+.welfare-dashboard .welfare-button,
+.welfare-dialog .welfare-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  min-height: 40px;
+  border: 1px solid var(--welfare-line);
+  border-radius: 8px;
+  color: var(--welfare-ink);
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.35;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.welfare-dashboard .welfare-primary,
+.welfare-dialog .welfare-primary {
+  color: var(--design-accent-text, white);
+  background: var(--design-accent, #285aa1);
+  border-color: var(--design-accent, #285aa1);
+}
+
+.welfare-dashboard .welfare-secondary,
+.welfare-dialog .welfare-secondary {
+  background: var(--welfare-surface);
+}
+
+.welfare-dashboard .welfare-button:hover:not(:disabled),
+.welfare-dialog .welfare-button:hover:not(:disabled) {
+  filter: brightness(.96);
+}
+
+.welfare-dashboard .welfare-button:disabled,
+.welfare-dialog .welfare-button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.welfare-dashboard .welfare-coverage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 14px 0;
+  color: var(--welfare-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.welfare-coverage strong {
+  color: var(--welfare-ink);
+  font-weight: 650;
+}
+
+.welfare-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.welfare-dashboard .welfare-metric {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  min-height: 95px;
+  padding: 13px 16px;
+  color: var(--welfare-ink);
+  background: var(--welfare-surface);
+  border: 1px solid var(--welfare-line);
+  border-radius: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.welfare-dashboard .welfare-metric:hover,
+.welfare-dashboard .welfare-metric[aria-pressed=true] {
+  border-color: var(--welfare-accent);
+  background: var(--welfare-tint);
+}
+
+.welfare-dashboard .welfare-metric[aria-pressed=true] {
+  box-shadow: inset 0 -2px var(--welfare-accent);
+}
+
+.welfare-metric-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--welfare-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+.welfare-metric-label svg {
+  flex: 0 0 auto;
+  color: var(--welfare-accent);
+}
+
+.welfare-metric strong {
+  font-size: 29px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.welfare-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 252px);
+  align-items: start;
+  gap: 18px;
+}
+
+.welfare-results {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.welfare-results:only-child {
+  grid-column: 1 / -1;
+}
+
+.welfare-results-heading,
+.welfare-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.welfare-results-heading h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+
+.welfare-results-heading p {
+  margin: 0;
+  color: var(--welfare-muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.welfare-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.welfare-card,
+.welfare-panel,
+.welfare-notice {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--welfare-line);
+  border-radius: 11px;
+  background: var(--welfare-surface);
+}
+
+.welfare-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.welfare-category-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+  color: var(--welfare-accent);
+  background: var(--welfare-tint);
+}
+
+.welfare-card-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.welfare-program-list,
+.welfare-suggestions {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.welfare-card-wide {
+  grid-column: 1 / -1;
+}
+
+.welfare-card-wide .welfare-program-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.welfare-program-list > li {
+  padding-top: 10px;
+  border-top: 1px solid var(--welfare-line);
+}
+
+.welfare-program-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.welfare-program-list p {
+  color: var(--welfare-muted);
+  font-size: 12px;
+  margin: 5px 0 4px;
+  line-height: 1.5;
+}
+
+.welfare-dashboard .welfare-card-action,
+.welfare-dashboard .welfare-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--welfare-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 680;
+  cursor: pointer;
+}
+
+.welfare-dashboard :is(.welfare-card-action, .welfare-text-button):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.welfare-status {
+  display: inline-block;
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1.45;
+  color: #4f5269;
+  background: #eef0f5;
+}
+
+.welfare-status:is([data-status=self_report_matches], [data-status=pass]) {
+  color: #175c44;
+  background: #e4f4ea;
+}
+
+.welfare-status[data-status=unknown] {
+  color: #6e480c;
+  background: #fff1d7;
+}
+
+.welfare-status:is([data-status=difference], [data-status=fail]) {
+  color: #814337;
+  background: #fbece7;
+}
+
+.welfare-sidebar {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.welfare-panel-heading {
+  color: var(--welfare-accent);
+}
+
+.welfare-panel h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.welfare-muted {
+  margin: 0;
+  color: var(--welfare-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.welfare-profile-facts,
+.welfare-checks {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.welfare-profile-facts > div,
+.welfare-suggestions > li,
+.welfare-checks > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--welfare-line);
+}
+
+.welfare-profile-facts dt,
+.welfare-suggestions small {
+  color: var(--welfare-muted);
+  font-size: 12px;
+}
+
+.welfare-profile-facts dd,
+.welfare-checks dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 630;
+}
+
+.welfare-profile-facts dd {
+  font-size: 12px;
+}
+
+.welfare-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.welfare-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 10px 0 0;
+  color: var(--welfare-muted);
+}
+
+.hr-saas .welfare-dialog {
+  width: min(92vw, 680px);
+  max-height: calc(100dvh - 28px);
+  background: var(--welfare-surface);
+  border: 1px solid var(--welfare-line);
+}
+
+.hr-saas .welfare-condition-dialog {
+  width: min(92vw, 760px);
+}
+
+.welfare-condition-form,
+.welfare-detail {
+  display: grid;
+  gap: 16px;
+  padding: 18px 22px 22px;
+}
+
+.welfare-condition-form p,
+.welfare-detail p {
+  margin: 0;
+  color: var(--welfare-muted);
+  line-height: 1.6;
+}
+
+.welfare-condition-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.welfare-condition-form .employee-work-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.welfare-condition-form label {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 6px;
+  font-weight: 620;
+  font-size: 12px;
+}
+
+.welfare-condition-form select {
+  width: 100%;
+  min-height: 40px;
+  padding: 5px 8px;
+  border: 1px solid var(--welfare-line);
+  border-radius: 6px;
+  color: var(--welfare-ink);
+  background: var(--welfare-surface);
+  font: inherit;
+  font-weight: 500;
+}
+
+.welfare-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--welfare-line);
+  padding-top: 13px;
+}
+
+.welfare-condition-form .welfare-error {
+  color: #9e2626;
+}
+
+.welfare-detail h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 9px;
+  font-size: 15px;
+}
+
+.welfare-checks > div {
+  padding: 6px 0;
+}
+
+.welfare-scope-check {
+  margin-top: 10px;
+  color: var(--welfare-muted);
+}
+
+.welfare-sources {
+  display: grid;
+  gap: 8px;
+}
+
+.welfare-disclosure {
+  padding: 10px 12px;
+  border: 1px solid var(--welfare-line);
+  border-radius: 7px;
+  color: var(--welfare-ink);
+  overflow-wrap: anywhere;
+}
+
+.welfare-disclosure summary {
+  cursor: pointer;
+  font-weight: 620;
+  line-height: 1.5;
+}
+
+.welfare-disclosure blockquote {
+  margin: 9px 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--welfare-line);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.welfare-disclosure .employee-work-form {
+  margin-top: 9px;
+}
+
+@container (max-width: 610px) {
+  .welfare-card-grid,
+  .welfare-card-wide .welfare-program-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1090px) {
+  .welfare-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .welfare-sidebar {
+    grid-row: 1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .welfare-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .welfare-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welfare-dashboard .welfare-metric {
+    min-height: 78px;
+    padding: 10px 12px;
+  }
+
+  .welfare-condition-form .employee-work-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .welfare-condition-form,
+  .welfare-detail {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 390px) {
+  .welfare-condition-form .employee-work-fields {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K:LINK 연차·연차수당 계산</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/leave-calculator.css"><script src="/leave-calculator.js" defer></script></head>
+<body><main>
+  <header><span class="eyebrow">K:LINK · 직접 입력 계산</span><h1>연차와 수당을 계산해요</h1><p>부여일수와 사용 내역을 확인하고, 남은 시간을 금액으로 환산합니다.</p></header>
+  <aside class="notice"><strong>한국전력 공개 규정 기준 · KTCS 적용 미확인</strong><p>특정 수집본의 산식을 적용한 참고 계산입니다. 실제 지급 확정액이 아니며, 입력한 급여와 내역은 저장하거나 GPT에 전송하지 않습니다.</p></aside>
+  <form id="calculator-form" autocomplete="off">
+    <section><h2><span>1</span> 계산 기준</h2><div class="grid">
+      <label>계산 기준일<input type="date" id="as-of" required min="1960-01-01" max="2100-12-31"></label>
+      <label>부여일수 확인 방법<select id="mode"><option value="tenure">입사일·출근 조건으로 계산</option><option value="manual">확인된 부여일수 직접 입력</option></select></label>
+    </div>
+    <label class="check"><input id="standard-work" type="checkbox" required><span>1일 8시간·주 40시간 통상 근로 기준임을 확인했어요.</span></label>
+    <p class="hint">단시간·교대근무는 이 산식의 적용 대상 확인이 필요합니다. 이월·선사용·과거 미정산분은 자동 합산하지 않습니다.</p>
+    <div id="tenure-fields"><div class="grid">
+      <label>입사일<input type="date" id="hire-date" min="1960-01-01" max="2100-12-31" required></label>
+      <label>직전 1년 출근 조건<select id="attendance"><option value="unknown">아직 확인하지 못함</option><option value="at_least_80">80% 이상</option><option value="below_80">80% 미만</option></select></label>
+      <label>완료한 개근 개월수<input id="full-months" type="number" min="0" max="12" step="1" placeholder="1년 미만·80% 미만일 때 입력"></label>
+    </div><label class="check"><input type="checkbox" id="active"><span>계산 기준일에 재직 중이에요.</span></label>
+    <label class="check"><input type="checkbox" id="special-periods"><span>휴직·비례산정 등 별도 출근율 산정기간이 있거나 확인이 필요해요.</span></label>
+    <p class="hint">입사일 기준으로 현재 부여분을 계산합니다. 1년 미만이면 완료한 개근 개월수를, 1년 이상이면 직전 산정기간의 출근 조건을 입력하세요. 특별 산정기간이 있으면 확인된 부여일수를 직접 입력해 주세요.</p></div>
+    <div id="manual-fields" hidden><div class="grid">
+      <label>확인된 부여일수 (일)<input type="number" id="granted-days" min="0" max="60" step="0.0625" placeholder="예: 15"></label>
+      <label>해당 부여분 사용기간 시작<input type="date" id="period-start" min="1960-01-01" max="2100-12-31"></label>
+      <label>해당 부여분 사용기간 종료<input type="date" id="period-end" min="1960-01-01" max="2100-12-31"></label>
+    </div><p class="hint">직접 입력한 부여일수의 발생 요건을 재판정하지 않습니다. 아래에는 이 부여분에서 차감된 사용 내역만 입력하세요.</p></div>
+    </section>
+    <section><h2><span>2</span> 실제 연차 사용 내역</h2><p class="hint">날짜와 사용시간을 입력하세요. 1일은 8시간이며, 반차는 4시간입니다. 사용 내역이 없으면 추가하지 않아도 됩니다.</p><div id="usage-rows"></div><button type="button" id="add-usage" class="secondary">＋ 사용 내역 추가</button></section>
+    <section><h2><span>3</span> 연차수당 환산 <small>선택</small></h2><div class="grid">
+      <label>산정 기준월의 월 통상임금 (원)<input id="wage" type="number" min="0.01" max="100000000" step="0.01" placeholder="예: 3135000"></label>
+      <label>입력한 임금의 산정 기준월<input id="wage-month" type="month" min="1960-01" max="2100-12"></label>
+    </div><p class="hint">총급여·실수령액과 다를 수 있어요. 포함·제외 항목을 확인한 월 통상임금을 입력하세요. 비워 두면 연차만 계산합니다.</p>
+    <label class="check"><input id="wage-confirmed" type="checkbox"><span>입력액이 해당 기준월의 월 통상임금임을 확인했어요.</span></label>
+    <label>보상 조건<select id="compensation"><option value="unknown">보상 여부 미확인 · 금액 환산만</option><option value="eligible_assumption">미사용분 전부 보상 대상이라고 가정</option><option value="promotion_expired_assumption">적법한 사용촉진 후 미사용 소멸했다고 가정</option></select></label>
+    <p class="hint">사용기간 종료·퇴직·사용촉진과 지급 기준월을 별도로 확인해야 해요. ‘보상 대상’ 선택은 사용자의 계산 가정이며 회사의 승인이 아닙니다.</p></section>
+    <div class="actions"><button id="calculate" type="submit">연차·수당 계산하기</button><button type="reset" class="secondary">입력 지우기</button></div>
+  </form>
+  <p id="error" role="alert"></p><section id="result" aria-live="polite" aria-atomic="true" hidden></section>
+  <details id="sources"><summary>적용 산식과 원문 근거 보기</summary><div id="source-content">규정 정보를 확인하고 있어요.</div></details>
+  <footer>직접 입력한 값은 이번 화면에서만 사용합니다. 화면을 닫거나 입력 지우기를 누르면 제거됩니다.</footer>
+</main></body></html>

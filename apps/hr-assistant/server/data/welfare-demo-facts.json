@@ -1,0 +1,10 @@
+{
+  "complete": {
+    "child_school": "high",
+    "child_enrolled": true
+  },
+  "missing_night": {
+    "child_school": "university",
+    "child_enrolled": true
+  }
+}

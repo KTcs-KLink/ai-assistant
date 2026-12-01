@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>K:LINK 연장·야간·휴일근무수당</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/leave-calculator.css"><link rel="stylesheet" href="/work-allowance-calculator.css"><script defer src="/work-allowance-calculator.js"></script></head>
+<body><main><header><span class="eyebrow">K:LINK · 직접 입력</span><h1>연장·야간·휴일근무수당</h1><p>확인된 근무일별 인정시간으로 세전 추가수당을 계산합니다.</p></header>
+<aside class="notice"><strong id="rule-origin">근무수당 참고 계산</strong><p>월급제 통상근로의 현금 수당 별도 지급을 가정합니다. 실제 지급대상을 승인하거나 급여를 확정하는 기능은 아닙니다. 입력값은 저장하거나 GPT에 전송하지 않습니다.</p></aside>
+<form id="work-form" autocomplete="off">
+<section><h2><span>1</span> 임금과 계산 조건</h2><div class="grid">
+<label>계산 기준일<input id="as-of" type="date" min="1960-01-01" max="2100-12-31" required></label>
+<label>월 통상임금 (원)<input id="wage" type="number" min="0.01" max="100000000" step="0.01" placeholder="예: 3135000" required></label>
+<label>임금 산정 기준월<input id="wage-month" type="month" min="1960-01" max="2100-12" required></label>
+<label>회사에서 정한 1주 기산 요일<select id="week-start"><option value="">확인 후 선택</option><option value="0">월요일</option><option value="1">화요일</option><option value="2">수요일</option><option value="3">목요일</option><option value="4">금요일</option><option value="5">토요일</option><option value="6">일요일</option></select></label>
+<label>계산기간 시작 (직접 지정)<input id="period-start" type="date" min="1960-01-01" max="2100-12-31" required></label>
+<label>계산기간 종료 (직접 지정)<input id="period-end" type="date" min="1960-01-01" max="2100-12-31" required></label>
+</div><p class="hint">한 번에 최대 62일의 동일 통상임금 적용분을 계산합니다. 임금이 바뀌면 기간을 나눠 계산하세요. 기간은 회사의 급여 마감일을 자동 설정한 값이 아닙니다.</p>
+<label class="check"><input id="scope-confirmed" type="checkbox"><span>1일 8시간·주 40시간 월급제이며 현금 수당을 별도 지급하는 조건으로 계산해요.</span></label>
+<label class="check"><input id="wage-confirmed" type="checkbox"><span>입력액이 이 기간에 동일하게 적용되는 월 통상임금임을 확인했어요.</span></label>
+<label class="check"><input id="classification-confirmed" type="checkbox"><span>근무명령·정산 근무일·휴일 여부와 연장·야간 인정시간을 확인했어요.</span></label>
+<label class="check"><input id="special" type="checkbox"><span>교대·휴일대체·보상휴가·출장비 지급·관리자·수당 포함 임금 등 별도 운영기준이 필요하거나 확인하지 못했어요.</span></label>
+<p class="hint">별도 운영기준이 필요한 경우 계산을 보류합니다. 근무 가능 여부와 승인·지급대상을 판정하지 않습니다.</p></section>
+<section><h2><span>2</span> 근무일별 인정시간</h2><p class="hint">휴게시간을 뺀 실근무시간을 입력하세요. 휴일은 하루 합계를 한 줄에 입력하면 8시간 이내·초과분을 자동 구분합니다. 토요일·일요일도 회사에서 확인한 근무일 구분을 선택하세요.</p><p class="hint">야간시간은 22시~다음날 06시 사이 실제 근무한 시간입니다. 연장·휴일시간과 겹쳐도 야간 칸에 함께 입력하세요. 자정·휴일 경계를 넘는 경우 회사에서 확인한 정산 근무일과 인정시간으로 입력합니다.</p><div id="work-rows"></div><button type="button" id="add-work" class="secondary">＋ 근무 내역 추가</button></section>
+<div class="actions"><button id="calculate" type="submit">근무수당 계산하기</button><button type="reset" class="secondary">입력 지우기</button></div></form>
+<p id="error" role="alert"></p><section id="result" aria-live="polite" aria-atomic="true" hidden></section><details><summary>적용 산식과 원문 근거 보기</summary><div id="source-content">규정 정보를 불러오고 있어요.</div></details>
+<footer>정상 월급과 월급에 포함된 유급휴일 임금은 다시 더하지 않습니다. 고정수당·기지급액·세금 공제는 반영하지 않습니다. 화면을 닫거나 초기화하면 입력값이 제거됩니다.</footer></main></body></html>

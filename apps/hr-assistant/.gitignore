@@ -1,0 +1,38 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+dist-attendance-klink/
+build/
+.next/
+coverage/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Local launcher output (may contain application logs)
+.demo-logs/
+/.wrangler/
+server/.data/
+.playwright-cli/
+output/playwright/
+supabase/.temp/
+
+# Separately provisioned source documents and templates
+server/data/memo_word_templates/
+server/data/public_forms/*
+!server/data/public_forms/catalog.json
+operations/business_data/originals/
+operations/business_data/references/

@@ -1,0 +1,6 @@
+.outreach-card{display:grid;gap:14px;border:1px solid #dce3ec;border-radius:14px;padding:20px;background:var(--p-surface,#fff);max-width:860px}
+.outreach-card h3,.outreach-card h4,.outreach-card p{margin:0}.outreach-card label{display:grid;gap:7px;font-size:14px}
+.outreach-card input:not([type=checkbox]),.outreach-card select,.outreach-card textarea{width:100%;box-sizing:border-box;border:1px solid #cbd6e3;border-radius:8px;padding:10px 12px;color:inherit;background:var(--p-surface,#fff);font:inherit}
+.outreach-card .outreach-check{display:flex;align-items:flex-start;gap:8px}.outreach-check input{margin-top:3px;flex-shrink:0}
+.outreach-notice,.outreach-card small{font-size:12px;color:#586777}.outreach-questions,.outreach-final{background:#f4f7fa;padding:16px;border-radius:10px;display:grid;gap:12px}
+.outreach-final dl{display:grid;grid-template-columns:110px 1fr;gap:8px;margin:0}.outreach-final dd{margin:0;overflow-wrap:anywhere}.outreach-final pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0}.outreach-card button{justify-self:start}

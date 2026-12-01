@@ -1,0 +1,155 @@
+{
+  "company": "KEPCO",
+  "source_currentness_verified": false,
+  "human_approved": false,
+  "ktcs_applicable": false,
+  "sources": {
+    "HF-e97a8f1095640d431b5c0dfbe9ed": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제1장 총칙 > 제2조 적용범위",
+      "sha256": "dcd7ce6bebe3e3de56ee885dff1e90c40af29f276b1ba9252d1ad42c6777c0cc",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-f4be1f17bd21bb3d037ac57a0347": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제2장 학자금 > 제4조 지급 및 대부대상",
+      "sha256": "8ef58747caa80ef2d30a57fca021de059296c5d00f97189e06d741aeb66a9c5d",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-2aeab07a2ebf8c2942a0b7ab4648": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제2장 학자금 > 제5조 지급 및 대부기준",
+      "sha256": "1ab9cf0ca44700413e7c27d85ba75131eb64f61f92600da59560843f7de07c09",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-02bc8bcef162af44255e66378f62": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제2장 학자금 > 제6조 학생의 범위",
+      "sha256": "78dc911fe2c7412c71622c5c72f1bf2063e3e8c31bcf94a426b7c7507328efa3",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-fd507571943a51004f0dc11d6004": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제2장 학자금 > 제7조 해외지사 근무직원",
+      "sha256": "967d2b077f1b788d0b9606713d89433a5d660dcb87860345d711fa499b1362cf",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-a5bc2360fe6344bbd1d9f50c0bac": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제4장 특수근무급식비 > 제10조 의의",
+      "sha256": "3e1fa1071f2b358e4151b5d743fdf8f855364be802a45884a804ed82d19d46c9",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-f74cc8b1608e0c7366db7b2e0f9d": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제4장 특수근무급식비 > 제11조 지급기준",
+      "sha256": "c356c98d3cec5d5d6ebe114deb863a908fe05c729766bb028817c03d4b3b1681",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-c4d488d9a8cd6e8ad7645efa42e0": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제5장 써클활동보조비 > 제12조 의의",
+      "sha256": "c335a17eac267617f17d1c2c36b24a09f19a1b8430aa731ddbb89095831e5c9a",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-9c37eb77c40aefa2ab4d9f395be4": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제5장 써클활동보조비 > 제13조 지급기준",
+      "sha256": "ab156fd5972cdd650e11f757cca137a9ee10c3d9d27916e0b4bcff86d2396e9e",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-c7fcd7267aa7eb211dfcbf74e223": {
+      "title": "연봉 및 복리후생관리규정",
+      "section": "연봉 및 복리후생관리규정 > 제4장 복리후생 > 제37조 건강진단",
+      "sha256": "beeacc5be1aed3b3a438c18c7497c6b769da484337ce48c9af3569d5cab1b9fd",
+      "version": "K-146-A01:0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7",
+      "source_file_sha256": "0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7"
+    },
+    "HF-6b65144ddabfd7aaf0f3d7d7fdfe": {
+      "title": "연봉 및 복리후생관리규정",
+      "section": "연봉 및 복리후생관리규정 > 제4장 복리후생 > 제36조 복리후생구분",
+      "sha256": "142e7e5ca1f539b4f1130ddef46296b30305dc92839b46dedec9445e3cd138d0",
+      "version": "K-146-A01:0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7",
+      "source_file_sha256": "0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7"
+    },
+    "HF-65e1f4117a670f23cc7d8b906486": {
+      "title": "연봉 및 복리후생관리규정",
+      "section": "연봉 및 복리후생관리규정 > 제4장 복리후생 > 제40조 복리후생비 운영기준",
+      "sha256": "c8526e5f788e231f926d8d7c482a46fc38a9fd6be1f365a098695a1153227253",
+      "version": "K-146-A01:0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7",
+      "source_file_sha256": "0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7"
+    },
+    "HF-c361985e06966ccc784cd1a2ded1": {
+      "title": "복지업무 실무지침",
+      "section": "복지업무 실무지침 > 제6장 전력공로금 > 제2조 적용례",
+      "sha256": "e5372f1d82272e66410777d80a9534cc3077c3ac74f2648fd6eae5111c6caa1d",
+      "version": "K-012-A01:a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b",
+      "source_file_sha256": "a169b1130b331c9c89ed6655ef690dcb8257bdf683eb287eed32af710cef761b"
+    },
+    "HF-0ce22d1752c8ee6c43579ad0399d": {
+      "title": "취업규칙",
+      "section": "취업규칙 > 제5장 피복지급 > 제85조 지급기준 및 사양 <개정 2008.12.23>",
+      "sha256": "4609e39e070ae6d8cb665291390f18c5e3089234ae18b87ae0c3fa327e8b5c87",
+      "version": "K-137-A01:9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b",
+      "source_file_sha256": "9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b"
+    },
+    "HF-19cb9dda947b1ee8882e13e68b1c": {
+      "title": "취업규칙",
+      "section": "취업규칙 > 제5장 피복지급 > 제80조 착용의무",
+      "sha256": "5cd7cd81ad4482018a7abdb86ad5c2a410b04a842cd08a925d2a53d0ea84f644",
+      "version": "K-137-A01:9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b",
+      "source_file_sha256": "9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b"
+    },
+    "HF-36b7d1da5750ec77c5cd9f9be60c": {
+      "title": "연봉 및 복리후생관리규정",
+      "section": "연봉 및 복리후생관리규정 > 제1장 총칙 > 제5조 복리후생관리",
+      "sha256": "8e4e120c5e6ce9a39b2b2f059c28973d794d25b882bb1379dff7d830f6eb2b69",
+      "version": "K-146-A01:0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7",
+      "source_file_sha256": "0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7"
+    },
+    "HF-465bf06362361beb654f6adff4c7": {
+      "title": "연봉 및 복리후생관리규정",
+      "section": "연봉 및 복리후생관리규정 > 제4장 복리후생 > 제39조 후생시설의 임대",
+      "sha256": "e2965d2fd9aae921819c4c5394d9302c9e01fc517c6fb4c4276e84ac6ac26b70",
+      "version": "K-146-A01:0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7",
+      "source_file_sha256": "0d7276dc5fae13ceec4eb02e3e50c1f462f7c9f4d3217ee5716f07b9d95c2fb7"
+    },
+    "HF-6ccfcdf0b73891cd6e543a675e20": {
+      "title": "비정규직관리규정_260706",
+      "section": "비정규직관리규정_260706 > 제4장 임금 및 복리후생 > 제31조 피복지급",
+      "sha256": "8be1a67d1af8229a7c8dd2bdcae404255ef5e7d172b3ab5f5665753db76a4fd0",
+      "version": "K-158-A01:aff01598c7d807c03da92345926d4a242eccfae74a6fe9003ff80bf09e6dd479",
+      "source_file_sha256": "aff01598c7d807c03da92345926d4a242eccfae74a6fe9003ff80bf09e6dd479"
+    },
+    "HF-c9868bdbfb02efb48470021897de": {
+      "title": "취업규칙",
+      "section": "취업규칙 > 제5장 피복지급 > 제79조 피복지급",
+      "sha256": "ba9824329635ac883454e8eb21db1937ce254693f45bfe2e7f0da9eee956311c",
+      "version": "K-137-A01:9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b",
+      "source_file_sha256": "9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b"
+    },
+    "HF-d101232d1c5010e6bc207259cd16": {
+      "title": "취업규칙",
+      "section": "취업규칙 > 제5장 피복지급 > 제81조 자비조제",
+      "sha256": "bb32c1d29e38a8d2e7c6a17d6c0410fd38f6645be68e0b43642a68dd2016a77b",
+      "version": "K-137-A01:9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b",
+      "source_file_sha256": "9900d4bc8b30116835377992e6dc41eb45aa6e4bf677c6fad0fa20dd3c99921b"
+    },
+    "HF-d2f34ffb2650f703f54e32bd619b": {
+      "title": "별정직관리규정",
+      "section": "별정직관리규정 > 제6장 보건 후생 및 재해보상 > 제31조 피복지급",
+      "sha256": "22a4d1b32407a43bf2c615b94ad109e3f703356d88a082a064264d8a911f3fdb",
+      "version": "K-110-A01:d33ba37d2b8699408411ee5251704339da407b8a19561011ac595d444a021456",
+      "source_file_sha256": "d33ba37d2b8699408411ee5251704339da407b8a19561011ac595d444a021456"
+    }
+  }
+}

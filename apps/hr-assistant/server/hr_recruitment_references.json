@@ -1,0 +1,65 @@
+[
+  {
+    "id": "50292071",
+    "name": "전자계약 상담",
+    "title": "한국부동산원 전자계약 CS상담",
+    "source_url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50292071",
+    "posted_on": "2026-11-03",
+    "closes_on": "2026-12-03",
+    "checked_on": "2026-11-24",
+    "body_sha256": "0baea1499913e882192ec532d72d4d501fe2d9c6effeb19eb5337a53c12a0144",
+    "source_sections": ["모집부문 및 자격요건", "근무시간 및 급여조건", "근무조건", "전형일정", "복리후생", "지원방법", "기타사항"],
+    "source_layout": "customer-blue-v1",
+    "duties_label": "담당 업무",
+    "qualifications_label": "자격 요건",
+    "qualifications_first": false,
+    "application_first": false,
+    "form_sections": {
+      "recruitment": ["role", "department", "introduction", "duties", "requirements", "career", "education", "preferred"],
+      "conditions": ["headcount", "workdays", "hours", "pay", "employment", "location", "transport", "benefits"],
+      "application": ["start", "end", "documents", "screening_result", "screening_notice", "interview", "interview_notice", "onboarding", "steps", "apply", "notes"]
+    }
+  },
+  {
+    "id": "50415944",
+    "name": "CS·QA 강사",
+    "title": "법무부 외국인종합안내센터 CS·QA 강사",
+    "source_url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50415944",
+    "posted_on": "2026-11-23",
+    "closes_on": "2026-12-23",
+    "checked_on": "2026-11-24",
+    "body_sha256": "ac715a9779039ec9285cd926ae00c99e1c2120c7a14402ccd9630bba852f37df",
+    "source_sections": ["모집부문", "근무조건", "접수방법", "기타사항"],
+    "source_layout": "training-purple-v1",
+    "duties_label": "담당 업무",
+    "qualifications_label": "자격 요건",
+    "qualifications_first": false,
+    "application_first": true,
+    "form_sections": {
+      "recruitment": ["role", "department", "introduction", "duties", "requirements", "career", "education", "preferred"],
+      "conditions": ["headcount", "employment", "workdays", "hours", "pay", "location", "transport", "benefits"],
+      "application": ["start", "end", "apply", "documents", "screening_result", "screening_notice", "interview", "interview_notice", "onboarding", "steps", "notes"]
+    }
+  },
+  {
+    "id": "50387087",
+    "name": "보이스봇·챗봇 개발",
+    "title": "보이스봇·챗봇 저작 및 개발 담당자",
+    "source_url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50387087",
+    "posted_on": "2026-11-18",
+    "closes_on": "2026-12-18",
+    "checked_on": "2026-11-24",
+    "body_sha256": "f07940a8442a3c88f7d74da14205f55dbbe93d6ef6b4b3556879b37089d139c1",
+    "source_sections": ["모집부문 및 자격요건", "지원자격", "지원방법", "채용 절차 및 일정", "복리후생", "기타"],
+    "source_layout": "development-red-v1",
+    "duties_label": "담당 업무",
+    "qualifications_label": "자격 요건",
+    "qualifications_first": false,
+    "application_first": true,
+    "form_sections": {
+      "recruitment": ["role", "department", "introduction", "duties", "requirements", "career", "education", "preferred"],
+      "conditions": ["employment", "workdays", "hours", "headcount", "pay", "location", "transport", "benefits"],
+      "application": ["start", "end", "apply", "documents", "steps", "screening_result", "screening_notice", "interview", "interview_notice", "onboarding", "notes"]
+    }
+  }
+]

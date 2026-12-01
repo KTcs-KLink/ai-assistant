@@ -1,0 +1,7 @@
+{
+  "name": "klink-hr-workers",
+  "private": true,
+  "dependencies": {
+    "postal-mime": "4.2.1"
+  }
+}

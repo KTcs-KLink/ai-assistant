@@ -1,0 +1,4 @@
+.reference-data-state { box-sizing:border-box; max-width:780px; margin:8vh auto; padding:32px; font:15px/1.8 system-ui,sans-serif; color:#263b49; }
+.reference-data-state h1 { font-size:26px; line-height:1.5; color:#173b51; margin:14px 0 22px; }
+.reference-data-state p { margin:12px 0; }.reference-data-label { color:#28647d; font-size:12px; font-weight:700; }
+.reference-data-state nav { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }.reference-data-state nav a,.reference-data-state button { display:inline-block; padding:10px 15px; border:1px solid #cddfe9; border-radius:10px; background:#f2f8fc; color:#1f526d; text-decoration:none; font:inherit; }

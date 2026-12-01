@@ -1,0 +1,204 @@
+.memo-report {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.memo-report h3,
+.memo-report h4,
+.memo-report p {
+  margin: 0;
+}
+
+.memo-report-options,
+.memo-report-caption {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.memo-report-options label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.memo-report select,
+.memo-report textarea {
+  font: inherit;
+}
+
+.memo-report form > textarea {
+  width: 100%;
+  min-height: 10rem;
+  resize: vertical;
+  padding: 0.75rem;
+  border: 1px solid var(--p-line, #dbe3ed);
+  border-radius: 0.65rem;
+  background: var(--p-surface, #fff);
+  color: inherit;
+}
+
+.memo-report-caption {
+  font-size: 0.8rem;
+  color: var(--p-muted, #4a5c76);
+}
+
+.memo-report-details {
+  padding-block: 0.4rem;
+}
+
+.memo-report-details dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 0.75rem;
+}
+
+.memo-report-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.memo-report-fields {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.memo-report-fields > div {
+  border-bottom: 1px solid var(--p-line, #dbe3ed);
+  padding-bottom: 0.65rem;
+}
+
+.memo-report-fields dt,
+.memo-report-details dt {
+  font-weight: 650;
+}
+
+.memo-report-fields dd,
+.memo-report-details dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.memo-report-result small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--p-muted, #4a5c76);
+}
+
+.memo-report-choice .memo-report-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+.memo-report-choices button {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 0.2rem;
+  text-align: left;
+}
+
+.memo-report-choices button span {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.memo-report-document {
+  min-width: 0;
+  padding: clamp(0.75rem, 3vw, 1.6rem);
+  border: 1px solid var(--p-line, #dbe3ed);
+  border-radius: 0.35rem;
+  background: var(--p-surface, #fff);
+}
+
+.memo-report-document h4 {
+  margin-bottom: 1rem;
+  font-size: 1.45rem;
+  text-align: center;
+}
+
+.memo-report-document h5 {
+  margin: 1rem 0 0.45rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--p-line, #dbe3ed);
+  font-size: 1rem;
+}
+
+.memo-report-document .memo-report-fields {
+  gap: 0;
+}
+
+.memo-report-document .memo-report-fields > div {
+  display: grid;
+  grid-template-columns: minmax(4rem, 22%) minmax(0, 1fr);
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+}
+
+.memo-report-document ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.memo-report-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.memo-report-table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.memo-report-table-scroll th,
+.memo-report-table-scroll td {
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--p-line, #dbe3ed);
+  text-align: left;
+  vertical-align: top;
+}
+
+.memo-report-table-scroll th {
+  background: var(--p-surface-alt, #f0f4f7);
+  white-space: nowrap;
+}
+
+.memo-report .memo-report-template-source {
+  display: block;
+  margin-top: 0.9rem;
+  color: var(--p-muted, #4a5c76);
+}
+
+.memo-original-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.memo-original-form p,
+.memo-original-form td {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.memo-original-form td {
+  min-height: 2rem;
+  height: 2rem;
+  vertical-align: middle;
+}
+
+.memo-original-form .memo-original-wide {
+  min-width: 36rem;
+}
+
+.memo-original-form .memo-original-filled {
+  background: var(--p-surface-alt, #f0f4f7);
+}

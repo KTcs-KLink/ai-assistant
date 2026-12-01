@@ -1,0 +1,20 @@
+.hr-work-directory {display:grid;gap:16px;color:#22252b;min-width:0;}
+.hr-work-directory button {font:inherit;color:inherit;cursor:pointer;text-align:left;}
+.hr-directory-search {display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border:1px solid #d3d6dc;border-radius:9px;}
+.hr-directory-search input {flex:1;min-width:0;border:0;background:transparent;font:inherit;}
+.hr-directory-search:focus-within {outline:2px solid #b51d31;outline-offset:2px;}
+.hr-directory-search input:focus {outline:0;}
+.hr-directory-domains,.hr-directory-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:9px;}
+.hr-directory-domains button,.hr-directory-actions button {display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.45;border:1px solid #dcdfe4;border-radius:9px;background:#fff;padding:13px;}
+.hr-directory-domains button:hover,.hr-directory-actions button:hover,.hr-directory-questions button:hover {border-color:#ae263b;background:#fff7f8;}
+.hr-directory-domains button:focus-visible,.hr-work-directory button:focus-visible {outline:2px solid #b51d31;outline-offset:2px;}
+.hr-directory-heading {display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.hr-directory-heading button,.hr-directory-questions button {display:inline-flex;align-items:center;gap:5px;border:1px solid #dcdfe4;border-radius:6px;padding:6px 10px;background:#fff;}
+.hr-directory-group {display:grid;gap:8px;}
+.hr-directory-group h4 {margin:0;}
+.hr-directory-group details {padding:8px 0;}
+.hr-directory-group summary {cursor:pointer;}
+.hr-directory-questions {display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.hr-directory-actions:empty {display:none;}
+.hr-work-directory button:disabled {opacity:.6;cursor:default;}
+@media(max-width:520px){.hr-directory-domains,.hr-directory-actions{grid-template-columns:repeat(2,minmax(0,1fr));}.hr-directory-domains button,.hr-directory-actions button{font-size:.9rem;padding:10px;}.hr-directory-domains svg,.hr-directory-actions svg{flex-shrink:0;}}

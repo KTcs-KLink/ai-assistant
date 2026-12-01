@@ -1,0 +1,31 @@
+{
+  "version": "klink-form-library-20261122-v1",
+  "references": {
+    "expense": {
+      "title": "일반 지출결의서",
+      "publisher": "행정안전부 / 국가법령정보센터",
+      "source_url": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000281370",
+      "source_version": "지방자치단체 회계관리에 관한 훈령 · 2026-07-06 시행 · 행정안전부훈령 제446호 · 별지 제37호",
+      "retrieved_on": "2026-11-22",
+      "role": "PUBLIC_REFERENCE_ONLY",
+      "files": {
+        "pdf": {
+          "path": "references/expense-general.pdf",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=166474319&flNm=%5B%EB%B3%84%EC%A7%80+37%5D+%EC%9D%BC%EB%B0%98+%EC%A7%80%EC%B6%9C%EA%B2%B0%EC%9D%98%EC%84%9C&bylClsCd=200203",
+          "status": 200,
+          "content_type": "application/pdf;;charset=UTF-8",
+          "bytes": 32669,
+          "sha256": "60da4dd6931552bb1a9d7d54698a587a528d49e672f3bf2686b3b77f508e3159"
+        },
+        "hwpx": {
+          "path": "references/expense-general.hwpx",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=166474315&flNm=%5B%EB%B3%84%EC%A7%80+37%5D+%EC%9D%BC%EB%B0%98+%EC%A7%80%EC%B6%9C%EA%B2%B0%EC%9D%98%EC%84%9C&bylClsCd=200203",
+          "status": 200,
+          "content_type": "application/hwp+zip;;charset=UTF-8",
+          "bytes": 14404,
+          "sha256": "31047dbcbaf21202f86dac4d5e5b541c4351c8ac9d9af1a9a1a8679f6a8130fe"
+        }
+      }
+    }
+  }
+}

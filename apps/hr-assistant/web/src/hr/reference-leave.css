@@ -1,0 +1,40 @@
+.reference-leave-features { width: 100%; text-align: left; }
+.sa-empty .reference-leave-features { margin-top: 20px; }
+.reference-leave-reconcile {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  margin-bottom: 8px; padding: 12px; border: 1px solid #bdcfda; border-radius: 10px;
+  background: #edf6fa; color: #24536d; text-decoration: none;
+}
+.reference-leave-reconcile:hover { background: #e1eff6; }
+.reference-leave-reconcile strong, .reference-leave-reconcile small { display: block; }
+.reference-leave-reconcile strong { font-size: 14px; }
+.reference-leave-reconcile small { margin-top: 2px; font-size: 11px; }
+.reference-leave-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.reference-leave-actions button {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: 58px; padding: 10px 12px; border: 1px solid #d9e4ec; border-radius: 10px;
+  background: #fff; color: #24536d; text-align: left;
+}
+.reference-leave-actions button:hover:not(:disabled) { background: #f1f7fa; border-color: #9dbdd0; }
+.reference-leave-actions button:disabled { opacity: .55; }
+.reference-leave-actions strong { display: block; font-size: 13px; line-height: 1.4; }
+.reference-leave-actions small { display: block; font-size: 11px; line-height: 1.5; margin-top: 3px; }
+.reference-leave-connections {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 12px 0 0;
+  padding: 9px 12px; border-radius: 8px; background: #f2f5f7; color: #435766; font-size: 11px; line-height: 1.6;
+}
+.reference-leave-connections dt { font-weight: 650; }
+.reference-leave-connections dd { margin: 0; }
+.reference-leave-draft .employee-work-form { border-color: #d6e5eb; }
+.reference-leave-draft select {
+  width: 100%; min-width: 0; background: #fff; color: #243444; border: 1px solid #cbd6e0;
+  border-radius: 7px; padding: 8px 10px; font: inherit;
+}
+.reference-leave-template { display: grid; gap: 4px; max-width: 280px; font-size: 13px; font-weight: 600; }
+.reference-leave-draft .reference-leave-note { margin: 0; color: #536778; font-size: 11px; }
+.reference-leave-draft details > button { margin-top: 9px; }
+@media (max-width: 600px) {
+  .reference-leave-actions { grid-template-columns: minmax(0, 1fr); }
+  .reference-leave-connections { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .reference-leave-connections dd + dt { margin-top: 5px; }
+}

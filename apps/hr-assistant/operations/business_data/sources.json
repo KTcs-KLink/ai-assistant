@@ -1,0 +1,104 @@
+{
+  "version": "public-forms-20261122-v1",
+  "forms": [
+    {
+      "id": "attendance",
+      "title": "근무상황부",
+      "publisher": "인사혁신처 / 국가법령정보센터",
+      "company": "대한민국 공공 법령 서식",
+      "source_url": "https://www.law.go.kr/법령별표서식/(국가공무원복무규칙,20261002,서식1)",
+      "source_version": "국가공무원 복무규칙 · 2026-10-02 시행 · 총리령 제2161호",
+      "retrieved_on": "2026-11-22",
+      "provenance": "PUBLIC_STATUTORY_FORM",
+      "ktcs_approved": false,
+      "applicability": "공무원용 공개 참고 서식. KTCS의 공식 서식·적용 규정으로 승인되지 않음.",
+      "files": {
+        "pdf": {
+          "path": "originals/attendance.pdf",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=169864151",
+          "status": 200,
+          "content_type": "application/pdf;;charset=UTF-8",
+          "bytes": 34051,
+          "sha256": "457e34fc3b9bdd0ad9d8544e5bf90469833824752f8cc4770104daa40ad643c5"
+        },
+        "hwp": {
+          "path": "originals/attendance.hwp",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=169864149",
+          "status": 200,
+          "content_type": "application/hwp;;charset=UTF-8",
+          "bytes": 39936,
+          "sha256": "3db19438ccb1aba31f009ebe6c4f0d8c12db265b877d574f76f70b9838d24045"
+        }
+      }
+    },
+    {
+      "id": "travel",
+      "title": "출장신청서",
+      "publisher": "인사혁신처 / 국가법령정보센터",
+      "company": "대한민국 공공 법령 서식",
+      "source_url": "https://www.law.go.kr/법령별표서식/(국가공무원복무규칙,20261002,서식3)",
+      "source_version": "국가공무원 복무규칙 · 2026-10-02 시행 · 총리령 제2161호",
+      "retrieved_on": "2026-11-22",
+      "provenance": "PUBLIC_STATUTORY_FORM",
+      "ktcs_approved": false,
+      "applicability": "공무원용 공개 참고 서식. KTCS의 공식 서식·적용 규정으로 승인되지 않음.",
+      "files": {
+        "pdf": {
+          "path": "originals/travel.pdf",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=169864171",
+          "status": 200,
+          "content_type": "application/pdf;;charset=UTF-8",
+          "bytes": 28633,
+          "sha256": "b4a444fef4286ed46b3d21d66e9f2ff85ef51b5b086ffbc660525ded57adedfa"
+        },
+        "hwp": {
+          "path": "originals/travel.hwp",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=169864169",
+          "status": 200,
+          "content_type": "application/hwp;;charset=UTF-8",
+          "bytes": 14848,
+          "sha256": "6a94c760d813747c32946905439cf4220230dbdd41242638e772eb59a0645829"
+        }
+      }
+    },
+    {
+      "id": "duty",
+      "title": "당직근무 일지",
+      "publisher": "인사혁신처 / 국가법령정보센터",
+      "company": "대한민국 공공 법령 서식",
+      "source_url": "https://www.law.go.kr/법령별표서식/(국가공무원복무규칙,20261002,서식6)",
+      "source_version": "국가공무원 복무규칙 · 2026-10-02 시행 · 총리령 제2161호",
+      "retrieved_on": "2026-11-22",
+      "provenance": "PUBLIC_STATUTORY_FORM",
+      "ktcs_approved": false,
+      "applicability": "공무원용 공개 참고 서식. KTCS의 공식 서식·적용 규정으로 승인되지 않음.",
+      "files": {
+        "pdf": {
+          "path": "originals/duty.pdf",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=169864189",
+          "status": 200,
+          "content_type": "application/pdf;;charset=UTF-8",
+          "bytes": 39165,
+          "sha256": "35ae7bb4046e6c0987ab8df16bbfff8a3a02ad2c65ffeeb43513f8c973274181"
+        },
+        "hwp": {
+          "path": "originals/duty.hwp",
+          "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=169864187",
+          "status": 200,
+          "content_type": "application/hwp;;charset=UTF-8",
+          "bytes": 18944,
+          "sha256": "09743904513e3917d535e70b62849e08c4f923c4687d70ae71bd94755c884e27"
+        }
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "title": "기업마당 주간 업무실적 보고서",
+      "status": "NOT_DOWNLOADED_NOT_BUNDLED",
+      "source_url": "https://www.bizinfo.go.kr/biz/bizb/selectBIZB100View.do?cpage=249&rows=5",
+      "policy_url": "https://www.bizinfo.go.kr/biz/bizd/selectBIZD120View.do",
+      "reason": "저작권 정책에 사전 협의·허락 조건이 있어 배포·변형 대상에서 제외. 주간보고는 K:LINK 자체 시연 양식으로 제공."
+    }
+  ]
+}
