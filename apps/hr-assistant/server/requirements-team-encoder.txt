@@ -1,0 +1,7 @@
+accelerate==0.34.2
+huggingface-hub==0.36.2
+numpy==1.26.4
+safetensors==0.6.2
+tokenizers==0.20.3
+torch-directml==0.2.5.dev240914
+transformers==4.45.2

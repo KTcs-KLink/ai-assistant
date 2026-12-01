@@ -57,14 +57,26 @@ macOS와 Linux에서는 `.venv/bin/python`을 사용합니다. 실행이 끝나�
 
 ### 팀 복제본에서 동일 구동
 
-1. 팀 Git의 이 브랜치를 새로 받은 뒤 위의 Python 패키지 설치와 화면 빌드까지 진행합니다.
-2. 사용 권한이 확인된 자료 묶음을 풀어 같은 상위 폴더에 `forms/`와 `rag/`가 있도록 둡니다. 규정 원본은 `rag/source-originals/`의 `<sha256>.<확장자>` 파일에서 찾고, 원본의 지문도 확인합니다.
-3. 권한 있는 사람이 제공한 모델 설정 파일을 준비합니다. 팀 시연을 위한 가상 직원·근태·급여·입사자 기록과 로그인은 실행할 때 각자의 컴퓨터에 생성됩니다.
+다른 PC에 필요한 Git 파일, 자료 ZIP, 모델 파일은 [재현 파일 목록](../../docs/klink-8890-reproduction-files.xlsx)에서 확인할 수 있습니다.
+
+1. 팀 Git의 이 브랜치를 받고 `apps/hr-assistant`에서 위의 Python 패키지 설치와 화면 빌드를 진행합니다.
+2. 사용 권한이 확인된 자료 묶음을 풀어 같은 상위 폴더에 `forms/`와 `rag/`를 둡니다. 규정 원본은 `rag/source-originals/`에 파일의 SHA-256을 이름으로 보관합니다.
+3. 자신의 권한으로 사용할 수 있는 모델 설정 파일에 `OPENAI_API_KEY`와 `OPENAI_MODEL`을 지정합니다. 가상 직원·근태·급여·입사자 기록과 로그인은 각자의 PC에서 생성합니다.
+
+새 Windows PC에서 검증된 NVIDIA DirectML 인코더를 시작하려면 아래 명령으로 패키지와 공식 BGE-M3 파일을 준비합니다. 가중치는 약 2.27 GB이며, 설치 도구는 리비전·크기·파일 지문을 검사합니다. 이미 준비한 캐시는 `--verify-only`로 확인할 수 있습니다.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/launch_team_demo.py --assets <풀어놓은-자료-폴더> --model-env-file <개인-모델-설정-파일>
+py -3.11 -m venv .demo-logs/team-encoder-venv
+./.demo-logs/team-encoder-venv/Scripts/python.exe -m pip install -r server/requirements-team-encoder.txt
+./.demo-logs/team-encoder-venv/Scripts/python.exe scripts/prepare_team_encoder.py
 ```
 
-기존에 검증된 BGE-M3 인코더가 8841에서 실행 중이면 그대로 연결합니다. 새 인코더를 시작할 때는 `--encoder-python`으로 승인된 인코더 실행 환경을 지정합니다. 시연 화면은 [이 PC의 18890](http://127.0.0.1:18890/hr/assistant)에서 열리고, 입사 안내는 시연 모드로 동작합니다. 각 환경의 DB와 접속 키는 실행한 컴퓨터에 생성됩니다.
+Git에 인코더 코드와 검증 벡터, 기존 기준 질문 3건이 들어 있습니다. 검사 입력과 벡터 순서는 보존됩니다. 화면·업무 데이터와 모델을 다음과 같이 연결합니다.
+
+```powershell
+./.venv/Scripts/python.exe scripts/launch_team_demo.py --assets "C:/KLINK/assets" --model-env-file "C:/KLINK/model.env" --encoder-python "./.demo-logs/team-encoder-venv/Scripts/python.exe"
+```
+
+예시의 자료와 설정 경로를 자신의 파일 경로로 바꿉니다. 검증된 인코더가 8841에서 이미 실행 중이면 `--encoder-python`을 생략할 수 있습니다. 시연 화면은 [이 PC의 18890](http://127.0.0.1:18890/hr/assistant)에서 열리고, 입사 안내는 시연 모드로 동작합니다.
 
 [자료 파일 목록과 지문](demo-data/team-assets-manifest.json)에는 동일 시연에 쓰는 473개 파일의 경로와 SHA-256이 기록되어 있습니다. 통합판의 기존 DB 기록은 별도이며, 이 절차에서는 가상 시연 기록을 새로 만듭니다.

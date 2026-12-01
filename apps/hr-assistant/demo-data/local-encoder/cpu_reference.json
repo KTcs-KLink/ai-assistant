@@ -1,0 +1,23 @@
+{
+  "model": "BAAI/bge-m3",
+  "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "weights_sha256": "993b2248881724788dcab8c644a91dfd63584b6e5604ff2037cb5541e1e38e7e",
+  "tokenizer_json_sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+  "rows": 3,
+  "ids": [
+    "KEPCO-HR-01-001",
+    "KEPCO-HR-05-001",
+    "KEPCO-HR-06-001"
+  ],
+  "question_sha256": [
+    "84dee9dfdb6dd5202d70b1efe02fd5fb7e8bfcbf73e372c98fbd4771c20b604c",
+    "dc6251760505876c9dec4bc4700dd813879c18610474294580201303d340834d",
+    "bb7948a167eac3a613177a62301f766a896876fa4fc0b939d92d728e010008b7"
+  ],
+  "vectors_sha256": "9cb185f41106845ee8d08f2357e54bd3f07df9950c6e62d9dfd6a7d44b4bdc0a",
+  "indices": [
+    0,
+    1,
+    2
+  ]
+}
