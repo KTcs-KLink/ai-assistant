@@ -26,11 +26,12 @@ function message(reason:unknown) {
   return reason instanceof Error ? reason.message : '회사 근태 요청의 응답을 확인해 주세요.';
 }
 
-export function useCompanyAttendance() {
+export function useCompanyAttendance(enabled = true) {
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [failure, setFailure] = useState('');
   useEffect(() => {
+    if (!enabled) return;
     const control = new AbortController();
     async function load() {
       try {
@@ -48,7 +49,7 @@ export function useCompanyAttendance() {
     }
     void load();
     return () => control.abort();
-  }, []);
+  }, [enabled]);
   async function logout() {
     try {
       await request<void>(ROOT + '/session', 'DELETE');

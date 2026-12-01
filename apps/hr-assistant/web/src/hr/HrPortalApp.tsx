@@ -36,7 +36,7 @@ import { HrEmployeeInbox } from "./HrWorkflows";
 import { HrAppearance } from "./appearance";
 import { HrDocumentReview } from "./HrDocumentReview";
 import { HrWelfare } from "./HrWelfare";
-import { useEmployeeDatabase, usePersonalLoginAccount, usePersonalLoginAccounts } from "./ReferenceDataBoundary";
+import { useEmployeeDatabase, usePersonalLoginAccount, usePersonalLoginAccounts, useTeamCloudDemo } from "./ReferenceDataBoundary";
 import { AppointmentNotices } from "./AppointmentNotices";
 import { CompanyAttendanceConsole } from "./CompanyAttendance";
 import {
@@ -360,6 +360,7 @@ function HrShell() {
 function HrLogin() {
   const { state, session, busy, startDemo, loginPersonal, loginCompanyWelfare, refresh, notice, errors } = useHr(),
     navigate = useNavigate();
+  const teamCloud = useTeamCloudDemo();
   const { search } = useLocation();
   const view = new URLSearchParams(search).get('view');
   const welfareView = view === 'welfare';
@@ -496,7 +497,7 @@ function HrLogin() {
           <button className="p-button" disabled={busy || state==='loading' || state==='offline'}>{busy?'로그인 중…':'개인 계정으로 로그인'}<ArrowRight size={17}/></button>
           <small>{welfarePersonalView ? '복지 추천은 본인이 입력한 조건과 한전 복지 조문을 대조합니다.' : '로컬 접근 계정으로 접속하면 본인 작업을 열 수 있습니다.'}</small>
         </form>
-        {!personalView && <button
+        {!teamCloud && !personalView && <button
           className="p-button"
           disabled={busy || state === "loading" || state === "offline"}
           onClick={() =>
@@ -511,9 +512,8 @@ function HrLogin() {
           <ArrowRight size={17} />
         </button>}
         {personalView && !welfarePersonalView && state === 'connected' && <Link className="p-text-link" to="/hr">대시보드로 돌아가기</Link>}
-        <Link className="p-text-link" to="/hr/benefits">
-          <BookOpen size={18} /> 한전 원문으로 복지 보기
-        </Link>
+        {teamCloud ? <a className="p-text-link" href="/hr">전체 인사 업무 화면</a> :
+          <Link className="p-text-link" to="/hr/benefits"><BookOpen size={18} /> 한전 원문으로 복지 보기</Link>}
         <Note>
           한전 공개 참고자료의 원문 검색·AI 답변과 로컬 문의·승인 기록을
           제공합니다.

@@ -21,11 +21,12 @@ function button(parent, label, run) {
   node.type = "button";
   node.addEventListener("click", async () => {
     node.disabled = true;
-    el("message").textContent = "";
+    const status = parent.closest("[data-team-output]")?.querySelector("[data-team-status]") ?? el("message");
+    if (status) status.textContent = "";
     try {
       await run();
     } catch (error) {
-      el("message").textContent = error.message;
+      if (status) status.textContent = error.message;
     } finally {
       node.disabled = false;
     }
@@ -99,17 +100,17 @@ function table(parent, data) {
   }
 }
 
-function onboardingChoices(area, entries, draft = "첫 출근 안내") {
+function onboardingChoices(area, entries, followup, draft = "첫 출근 안내") {
   put(area, "p", "안내할 시연 입사자를 골라 주세요.");
   const choices = put(area, "div", "");
   choices.className = "action-line";
   for (const entry of entries) {
     button(choices, entry.name + " · " + entry.starts_on,
-      () => ask(draft, { hire_number: entry.hire_number }));
+      () => followup(draft, { hire_number: entry.hire_number }));
   }
 }
 
-function drawAllowance(area, quote) {
+function drawAllowance(area, quote, followup) {
   put(area, "p", "시연 통상시급 " + quote.hourly_krw.toLocaleString("ko-KR") + "원");
   table(area, {
     title: quote.day + " 수당 참고액",
@@ -123,14 +124,14 @@ function drawAllowance(area, quote) {
   const actions = put(area, "div", "");
   actions.className = "action-line";
   for (const row of quote.amounts.filter((item) => item.minutes > 0)) {
-    button(actions, row.kind + " 수당 신청서", () => ask(
+    button(actions, row.kind + " 수당 신청서", () => followup(
       [quote.day, "근무 구분: " + row.kind, "신청 시간(분): " + row.minutes, "증빙 문서 번호: " + quote.evidence].join("\n"),
       { template: "allowance_request" },
     ));
   }
 }
 
-function drawMail(area, draft) {
+function drawMail(area, draft, onChanged) {
   put(area, "h3", "담당 부서 문의 메일");
   const fields = put(area, "div", "");
   fields.className = "desk-fields";
@@ -157,7 +158,7 @@ function drawMail(area, draft) {
     await json("mail", "POST", { id, department: choose.value, subject: subject.value, body: body.value, confirmed: true });
     area.replaceChildren();
     put(area, "p", "메일이 최종 승인 대기 중입니다.");
-    await refresh();
+    await onChanged?.();
   });
 }
 
@@ -191,7 +192,21 @@ export function drawWelfare(area, result) {
   }
 }
 
-function draw(result, item, area = el("desk-result")) {
+const deskActions = {
+  followup: ask,
+  reports: () => portalCatalog?.reports ?? [],
+  chooseReport: (key) => {
+    reportTarget = key;
+    el("desk-text").focus();
+  },
+  onChanged: refresh,
+};
+
+export function renderTeamChatResult(area, result, actions) {
+  draw(result, undefined, area, actions);
+}
+
+function draw(result, item, area = el("desk-result"), actions = deskActions) {
   area.replaceChildren();
   if (result.kind === "message") {
     put(area, "p", result.text);
@@ -210,17 +225,17 @@ function draw(result, item, area = el("desk-result")) {
     for (const { title } of result.recommendations) {
       button(actions, title + " 신청서 작성", async () => {
         const form = await json("assistant", "POST", { template: "benefit_request", text: "복리후생 제도: " + title });
-        if (at === context && draft.isConnected) draw(form, undefined, draft);
+        if (at === context && draft.isConnected) draw(form, undefined, draft, actions);
       });
     }
     return;
   }
   if (result.kind === "allowance_quote") {
-    drawAllowance(area, result);
+    drawAllowance(area, result, actions.followup);
     return;
   }
   if (result.kind === "mail_draft") {
-    drawMail(area, result);
+    drawMail(area, result, actions.onChanged);
     return;
   }
   if (result.kind === "public_rules") {
@@ -251,7 +266,7 @@ function draw(result, item, area = el("desk-result")) {
     return;
   }
   if (result.kind === "onboarding_choices") {
-    onboardingChoices(area, result.choices);
+    onboardingChoices(area, result.choices, actions.followup);
     return;
   }
   if (result.kind === "onboarding_preview") {
@@ -270,25 +285,28 @@ function draw(result, item, area = el("desk-result")) {
         .map((field) => [field.key, fieldControl(entry, { ...field, required: true }, "", false)]));
       button(area, "입력 내용 확인", () => {
         const values = { ...result.values, ...Object.fromEntries([...controls].map(([key, input]) => [key, input.value.trim()])) };
-        return ask(draft(values), result.choice ? { hire_number: result.choice } : {});
+        return actions.followup(draft(values), result.choice ? { hire_number: result.choice } : {});
       });
     } else {
-      onboardingChoices(area, result.choices, draft(result.values));
+      onboardingChoices(area, result.choices, actions.followup, draft(result.values));
     }
     return;
   }
   if (result.kind === "report_choices") {
     put(area, "p", result.text);
-    const actions = put(area, "div", "");
-    actions.className = "action-line";
-    for (const report of portalCatalog.reports) {
-      button(actions, report.title, async () => {
-        reportTarget = report.key;
+    const choices = put(area, "div", "");
+    choices.className = "action-line";
+    for (const report of actions.reports()) {
+      button(choices, report.title, async () => {
+        actions.chooseReport(report.key);
         area.replaceChildren();
         put(area, "p", report.title + "에 넣을 메모를 보내 주세요.");
-        el("desk-text").focus();
       });
     }
+    return;
+  }
+  if (result.kind !== "report" && result.kind !== "form") {
+    put(area, "p", "업무 결과를 표시하지 못했습니다. 전체 인사 업무 화면에서 다시 확인해 주세요.");
     return;
   }
   const spec = result.specification;
@@ -306,29 +324,29 @@ function draw(result, item, area = el("desk-result")) {
     controls.set(field.key, fieldControl(fields, field, result.values[field.key], report && ["department", "author"].includes(field.key)));
   }
   const read = () => Object.fromEntries([...controls].map(([key, element]) => [key, element.value.trim()]));
-  const actions = put(area, "div", "");
-  actions.className = "action-line";
+  const controlsArea = put(area, "div", "");
+  controlsArea.className = "action-line";
   const selector = report ? { profile: result.profile } : { template: result.template };
-  button(actions, "Word 내려받기", () => saveWord({ ...selector, values: read() }, spec.title));
+  button(controlsArea, "Word 내려받기", () => saveWord({ ...selector, values: read() }, spec.title));
   if (result.template === "job_post") {
-    button(actions, "시연 접수 링크 열기", async () => {
+    button(controlsArea, "시연 접수 링크 열기", async () => {
       if (!confirm("이 공고의 시연 지원 페이지를 만들까요? 링크를 받는 사람은 시연 PDF를 접수할 수 있습니다.")) return;
       const posted = await json("recruitment/publish", "POST", { values: read(), confirmed: true });
-      const link = put(actions, "a", "시연 지원 페이지");
+      const link = put(controlsArea, "a", "시연 지원 페이지");
       link.href = posted.path;
       link.target = "_blank";
       link.rel = "noreferrer";
-      await refresh();
+      await actions.onChanged?.();
     });
   }
   if (!report && spec.reviewers.length) {
     const id = item?.id ?? crypto.randomUUID();
-    button(actions, item ? "보완 제출" : "확인하고 시연 신청", async () => {
+    button(controlsArea, item ? "보완 제출" : "확인하고 시연 신청", async () => {
       if (!confirm(spec.title + "\n작성 내용을 시연 검토에 제출할까요?")) return;
       await json("work-items", "POST", { id, template: result.template, values: read(), revision: item?.revision, confirmed: true });
       area.replaceChildren();
       put(area, "p", "신청이 접수됐습니다. 내 문서 신청에서 상태를 확인할 수 있습니다.");
-      await refresh();
+      await actions.onChanged?.();
     });
   }
 }
@@ -595,34 +613,40 @@ export async function switchDesk(role) {
   await refresh();
 }
 
-el("desk-form").addEventListener("submit", send);
-el("desk-text").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+function bindDeskForm(form) {
+  form.addEventListener("submit", send);
+  el("desk-text").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  el("desk-templates").addEventListener("change", async (event) => {
+    const template = event.target.value;
+    if (!template) return;
+    event.target.value = "";
+    try {
+      await ask("", { template });
+    } catch (error) {
+      el("message").textContent = error.message;
+    }
+  });
+  el("desk-picture").addEventListener("change", (event) => stage(event.target.files[0]));
+  el("desk-remove-file").addEventListener("click", unstage);
+  const dropZone = el("image-drop");
+  for (const event of ["dragenter", "dragover"]) {
+    dropZone.addEventListener(event, (drop) => {
+      drop.preventDefault();
+      dropZone.classList.add("dragging");
+    });
+  }
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+  dropZone.addEventListener("drop", (event) => {
     event.preventDefault();
-    el("desk-form").requestSubmit();
-  }
-});
-el("desk-templates").addEventListener("change", async (event) => {
-  const template = event.target.value;
-  if (!template) return;
-  event.target.value = "";
-  try {
-    await ask("", { template });
-  } catch (error) {
-    el("message").textContent = error.message;
-  }
-});
-el("desk-picture").addEventListener("change", (event) => stage(event.target.files[0]));
-el("desk-remove-file").addEventListener("click", unstage);
-for (const event of ["dragenter", "dragover"]) {
-  el("image-drop").addEventListener(event, (drop) => {
-    drop.preventDefault();
-    el("image-drop").classList.add("dragging");
+    dropZone.classList.remove("dragging");
+    stage(event.dataTransfer.files[0]);
   });
 }
-el("image-drop").addEventListener("dragleave", () => el("image-drop").classList.remove("dragging"));
-el("image-drop").addEventListener("drop", (event) => {
-  event.preventDefault();
-  el("image-drop").classList.remove("dragging");
-  stage(event.dataTransfer.files[0]);
-});
+
+const deskForm = el("desk-form");
+if (deskForm) bindDeskForm(deskForm);

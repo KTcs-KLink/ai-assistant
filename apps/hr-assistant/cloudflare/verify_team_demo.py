@@ -45,6 +45,10 @@ def verify(snapshot):
         assert "K:LINK 팀 포털" in home.text and 'id="login"' not in home.text
         hr = expect(user.get("/hr", follow_redirects=True), 200)
         assert 'id="login"' in hr.text and "복지 검토 요청" in hr.text
+        assert 'href="/hr/assistant"' in home.text and 'href="/hr/assistant"' in hr.text
+        assistant = expect(user.get("/hr/assistant"), 200)
+        assert 'id="root"' in assistant.text and '/assets/index-' in assistant.text
+        assert expect(user.get("/hr/login"), 200).text == assistant.text
         campus = "https://klink-work-campus.skkuaws0229.chatgpt.site"
         for page in (home, hr):
             assert 'id="campus-open"' in page.text and ">3D 온보딩</button>" in page.text

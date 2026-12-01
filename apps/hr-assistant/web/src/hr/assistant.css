@@ -57,6 +57,60 @@
 .hr-saas .sa-chat-view[hidden] {
   display: none;
 }
+.hr-saas .sa-team-result {
+  overflow-wrap: anywhere;
+}
+.hr-saas .sa-team-result :is(.desk-fields, .action-line) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+.hr-saas .sa-team-result .desk-fields {
+  flex-direction: column;
+}
+.hr-saas .sa-team-result label {
+  display: grid;
+  gap: 4px;
+}
+.hr-saas .sa-team-result :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c7d8ec;
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: #fff;
+  color: inherit;
+}
+.hr-saas .sa-team-result button {
+  border: 1px solid #c7d8ec;
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: #f5f9ff;
+  color: #23528a;
+}
+.hr-saas .sa-team-result button:disabled {
+  opacity: .65;
+}
+.hr-saas .sa-team-result .desk-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.hr-saas .sa-team-result :is(td, th) {
+  border: 1px solid #dfe6ef;
+  padding: 6px;
+  text-align: left;
+}
+.hr-saas .sa-team-result pre {
+  white-space: pre-wrap;
+}
+.hr-saas .sa-team-result [data-team-status]:empty {
+  display: none;
+}
+.hr-saas .sa-team-result a {
+  color: #23528a;
+  text-decoration: underline;
+}
 .hr-saas .sa-page-header :is(.sa-toolbar-button, .ws-primary) {
   white-space: nowrap;
 }

@@ -39,6 +39,7 @@ import { useControl } from "./operations";
 import { DASHBOARD_TITLE } from "./chatWorkspaceCommands";
 import { HR_DOCUMENTS_TITLE } from "./HrDocumentsNavigation";
 import { WorkCampusLink } from "./WorkCampusLink";
+import { useTeamCloudDemo } from "./ReferenceDataBoundary";
 import "./workspace.css";
 
 const WORK_NAV = [
@@ -104,20 +105,23 @@ export function WorkspaceDialog({
 
 export function HrWorkspaceShell() {
   const { session, busy, logout, notice, announce, errors, refresh } = useHr();
+  const teamCloud = useTeamCloudDemo();
   const staff = isHrStaff(session);
-  const navigation = staff ? [...WORK_NAV, STAFF_NAV] : WORK_NAV;
+  const navigation = teamCloud ? WORK_NAV.filter(item => item.path === "/assistant")
+    : staff ? [...WORK_NAV, STAFF_NAV] : WORK_NAV;
+  const initialSearchMode = teamCloud ? "question" : "sources";
   const location = useLocation(),
     navigate = useNavigate();
   const counts = useControl<{ todo: number }>(
     "/api/control/workflow-counts",
-    session?.data_scope === "SELF",
+    !teamCloud && session?.data_scope === "SELF",
     30000,
   );
   const todoCount = counts.error ? 0 : (counts.data?.todo ?? 0);
   const [searchOpen, setSearchOpen] = useState(false),
     [menuOpen, setMenuOpen] = useState(false),
     [searchQuery, setSearchQuery] = useState(""),
-    [searchMode, setSearchMode] = useState<"sources" | "question">("sources"),
+    [searchMode, setSearchMode] = useState<"sources" | "question">(initialSearchMode),
     [refreshing, setRefreshing] = useState(false);
   const menuPath = matchPath("/hr/business", location.pathname)
     ? "/hr/library"
@@ -161,7 +165,7 @@ export function HrWorkspaceShell() {
   function closeSearch() {
     setSearchOpen(false);
     setSearchQuery("");
-    setSearchMode("sources");
+    setSearchMode(initialSearchMode);
   }
   function search(event: FormEvent) {
     event.preventDefault();
@@ -206,7 +210,7 @@ export function HrWorkspaceShell() {
         본문으로 건너뛰기
       </a>
       <aside className="ws-sidebar">
-        <Link className="ws-brand" to="/hr" aria-label="K:LINK 업무 홈">
+        <Link className="ws-brand" to="/hr" reloadDocument={teamCloud} aria-label="K:LINK 업무 홈">
           <span className="p-logomark" aria-hidden="true">
             <i />
             <i />
@@ -218,7 +222,7 @@ export function HrWorkspaceShell() {
           <span>K</span>
           <div>
             <strong>인사 업무 공간</strong>
-            <small>한국전력 참고자료</small>
+            <small>{teamCloud ? 'Cloudflare 팀 시연' : '한국전력 참고자료'}</small>
           </div>
         </div>
         <span className="ws-nav-label">내 업무</span>
@@ -228,17 +232,17 @@ export function HrWorkspaceShell() {
         </nav>
         <span className="ws-nav-label">계정·설정</span>
         <nav className="ws-nav" aria-label="인사 서비스 메뉴">
-          <NavLink to="/hr/profile">
+          <NavLink to={teamCloud ? "/hr" : "/hr/profile"} reloadDocument={teamCloud}>
             <Settings2 size={18} />
-            <span>내 계정</span>
+            <span>{teamCloud ? '전체 인사 업무' : '내 계정'}</span>
           </NavLink>
         </nav>
         <div className="ws-sidebar-bottom">
-          <Link to="/hr/status">
+          {!teamCloud && <Link to="/hr/status">
             <ShieldCheck size={17} />
             <span>연결·적용 상태</span>
             <ChevronRight size={14} />
-          </Link>
+          </Link>}
           <div className="ws-workspace-note">
             <span className="ws-dot" />
             <span>
@@ -273,7 +277,7 @@ export function HrWorkspaceShell() {
             onClick={() => setSearchOpen(true)}
           >
             <Search size={16} />
-            <span>규정 검색 또는 AI 질문</span>
+            <span>{teamCloud ? '인사 질문 작성' : '규정 검색 또는 AI 질문'}</span>
             <kbd>Ctrl K</kbd>
           </button>
           <div className="ws-topbar-actions">
@@ -290,8 +294,9 @@ export function HrWorkspaceShell() {
             </button>
             <Link
               className="ws-user"
-              to="/hr/profile"
-              aria-label="내 계정 관리"
+              to={teamCloud ? "/hr" : "/hr/profile"}
+              reloadDocument={teamCloud}
+              aria-label={teamCloud ? '전체 인사 업무' : '내 계정 관리'}
             >
               <span>K</span>
               <strong>
@@ -355,13 +360,13 @@ export function HrWorkspaceShell() {
           <nav className="ws-mobile-menu" aria-label="인사 모바일 메뉴">
             {workLinks}
             <WorkCampusLink onClick={() => setMenuOpen(false)} />
-            <Link to="/hr/profile" onClick={() => setMenuOpen(false)}>
-              <Settings2 size={18} />내 계정
+            <Link to={teamCloud ? "/hr" : "/hr/profile"} reloadDocument={teamCloud} onClick={() => setMenuOpen(false)}>
+              <Settings2 size={18} />{teamCloud ? '전체 인사 업무' : '내 계정'}
             </Link>
-            <Link to="/hr/status" onClick={() => setMenuOpen(false)}>
+            {!teamCloud && <Link to="/hr/status" onClick={() => setMenuOpen(false)}>
               <ShieldCheck size={18} />
               연결·적용 상태
-            </Link>
+            </Link>}
           </nav>
         </WorkspaceDialog>
       )}
@@ -369,14 +374,14 @@ export function HrWorkspaceShell() {
         <WorkspaceDialog title="업무 검색" close={closeSearch}>
           <form className="ws-search-form" onSubmit={search}>
             <div className="ws-search-modes">
-              <button
+              {!teamCloud && <button
                 type="button"
                 aria-pressed={searchMode === "sources"}
                 onClick={() => setSearchMode("sources")}
               >
                 <BookOpen size={16} />
                 규정 원문 검색
-              </button>
+              </button>}
               <button
                 type="button"
                 aria-pressed={searchMode === "question"}

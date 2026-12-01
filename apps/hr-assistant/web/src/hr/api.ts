@@ -380,6 +380,7 @@ export class HrError extends Error {
 }
 export const ROOT = "/api/benefits";
 export const HR = ROOT + "/hr";
+export const TEAM_CHAT = "/api/team-demo/assistant";
 export async function request<T>(
   path: string,
   method = "GET",
@@ -387,7 +388,7 @@ export async function request<T>(
   signal?: AbortSignal,
   onResponse?: (response: Response) => void,
 ): Promise<T> {
-  if (!path.startsWith(ROOT + "/"))
+  if (!path.startsWith(ROOT + "/") && path !== TEAM_CHAT)
     throw new HrError(0, "허용된 인사 기능 주소가 아닙니다.");
   try {
     const form = body instanceof FormData;

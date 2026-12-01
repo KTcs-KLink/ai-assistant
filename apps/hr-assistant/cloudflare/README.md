@@ -36,6 +36,8 @@ python cloudflare/prepare_team_demo.py <workers-subdomain> <d1-database-id>
 
 운영 중인 팀판에는 해당 스냅샷의 설정과 계정을 사용합니다. prepare_portal.py로 생성한 portal.sql을 적용하고, public 파일을 assets에 복사한 뒤 prepare_ocr.py로 OCR 파일을 준비합니다. 같은 스냅샷의 설정으로 Worker를 배포합니다.
 
+채팅 전용 화면 `/hr/assistant`를 올릴 때는 `web`에서 `npm run build`를 실행하고 `python cloudflare/stage_team_chat.py <snapshot> web/dist`로 화면 파일을 추가합니다. 팀판 로그인, 시연 DB와 업무 API는 기존 Worker를 사용합니다.
+
 - 기존 팀판을 갱신할 때는 prepare_portal.py가 생성한 ledger.sql과 mail_schema.sql, recruitment_schema.sql도 적용합니다. ledger.sql은 기존 원장에 없는 시연 초기 기록만 채웁니다.
 - prepare_statutory_forms.py에 스냅샷과 8890 재현 ZIP을 넘기면 게시기관과 내용을 확인한 두 개의 별지 PDF를 지문 대조 후 준비합니다. 생성된 statutory-forms.sql을 적용한 뒤 해당 스냅샷의 Worker를 배포합니다.
 - configure_team_mail.py는 팀판의 기존 계정과 분리된 메일 승인 계정을 준비합니다. 생성된 mail-approval-account.sql을 적용하고 개인용 접속 안내를 승인자가 보관합니다. 같은 명령에 `--connect-mail <project-root> <8890-logs>`를 지정하면 검증된 기존 Gmail 설정과 부서 주소록을 Worker 비밀값으로 등록합니다.

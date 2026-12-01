@@ -22,7 +22,7 @@ import {
   request,
 } from "./api";
 import { forgetAssistantHistory } from "./assistantHistory";
-import { useEmployeeDatabase } from "./ReferenceDataBoundary";
+import { useEmployeeDatabase, useTeamCloudDemo } from "./ReferenceDataBoundary";
 
 interface Data {
   session: HrSession | null;
@@ -63,8 +63,15 @@ const EMPTY: Data = {
   updates: null,
 };
 const Context = createContext<HrState | null>(null);
+
+function isTeamChatSession(session: HrSession) {
+  return session.mode === "demo" && session.data_scope === "SELF"
+    && (session.portal_role === "employee" || session.portal_role === "hr_staff");
+}
+
 export function HrProvider({ children }: { children: ReactNode }) {
   const employeeDatabase = useEmployeeDatabase();
+  const teamCloud = useTeamCloudDemo();
   const [data, setData] = useState<Data>(EMPTY);
   const [state, setState] = useState<HrState["state"]>("loading");
   const [busy, setBusy] = useState(false),
@@ -95,6 +102,12 @@ export function HrProvider({ children }: { children: ReactNode }) {
         setState("loading");
       }
       verifiedChatKey.current = session.chat_history_key;
+      if (teamCloud) {
+        setData({ ...EMPTY, session });
+        setErrors([]);
+        setState("connected");
+        return;
+      }
       const results = await Promise.allSettled([
         request<{ forms: OfficialForm[] }>(HR + "/forms"),
         request<Readiness>(HR + "/readiness", "GET", undefined, AbortSignal.timeout(90000)),
@@ -140,23 +153,31 @@ export function HrProvider({ children }: { children: ReactNode }) {
       );
       setState("connected");
     },
-    [handleError],
+    [handleError, teamCloud],
   );
   const refresh = useCallback(async () => {
     const id = ++generation.current;
     try {
-      const capability = await request<{ app: string }>(HR + "/capabilities");
-      if (capability.app !== "KLINK_HR_DOMAIN")
-        throw new HrError(
-          0,
-          "지정된 인사 서비스가 아닙니다. 연결 주소를 확인해 주세요.",
-        );
+      if (!teamCloud) {
+        const capability = await request<{ app: string }>(HR + "/capabilities");
+        if (capability.app !== "KLINK_HR_DOMAIN") {
+          throw new HrError(0, "지정된 인사 서비스가 아닙니다. 연결 주소를 확인해 주세요.");
+        }
+      }
       // Cloud ingestion is on hold. /config probes the external account store,
       // so local HR use does not request it or imply that storage was rechecked.
       const config: Configuration | null = null;
       if (id !== generation.current) return;
       try {
         const session = await request<HrSession>(ROOT + "/session");
+        if (id !== generation.current) return;
+        if (teamCloud && !isTeamChatSession(session)) {
+          forgetAssistantHistory();
+          setData(EMPTY);
+          setErrors([]);
+          setState("signedOut");
+          return;
+        }
         if (id === generation.current) await load(session, config, id);
       } catch (error) {
         if (id !== generation.current) return;
@@ -180,7 +201,7 @@ export function HrProvider({ children }: { children: ReactNode }) {
         ]);
       }
     }
-  }, [load,employeeDatabase]);
+  }, [load,employeeDatabase,teamCloud]);
   useEffect(() => {
     void refresh();
     return () => {
@@ -236,7 +257,11 @@ export function HrProvider({ children }: { children: ReactNode }) {
     loginPersonal: (username,password) => action(async()=>{
       const id=++generation.current;
       const session=await request<HrSession>(ROOT+'/session/personal-login','POST',{username,password});
-      await request('/api/control/session','DELETE').catch(()=>{});
+      if (teamCloud && !isTeamChatSession(session)) {
+        await request(ROOT+'/session','DELETE');
+        throw new HrError(403, '일반 사용자 또는 인사담당자 시연 계정으로 로그인해 주세요.');
+      }
+      if (!teamCloud) await request('/api/control/session','DELETE').catch(()=>{});
       await load(session,data.config,id);
       announce('개인 계정으로 로그인했습니다. 본인 자료만 조회할 수 있습니다.');
     }),
@@ -260,7 +285,7 @@ export function HrProvider({ children }: { children: ReactNode }) {
       }),
     logout: () =>
       action(async () => {
-        await request(HR + "/attendance/session", "DELETE").catch(error => {
+        if (!teamCloud) await request(HR + "/attendance/session", "DELETE").catch(error => {
           if (!(error instanceof HrError) || error.status !== 423) throw error;
         });
         await request(ROOT + "/session", "DELETE");
@@ -268,7 +293,7 @@ export function HrProvider({ children }: { children: ReactNode }) {
         generation.current++;
         setData((previous) => ({ ...EMPTY, config: previous.config }));
         setState("signedOut");
-        await request('/api/control/session','DELETE').catch(()=>{});
+        if (!teamCloud) await request('/api/control/session','DELETE').catch(()=>{});
         setErrors([]);
         announce("서버에서 접속을 종료했어요.");
       }),

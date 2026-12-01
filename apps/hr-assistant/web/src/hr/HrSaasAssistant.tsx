@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import {
   HR,
+  TEAM_CHAT,
   HrError,
   checkedAnswer,
   checkedConversationPolicy,
@@ -87,7 +88,8 @@ import { OnboardingChatCard } from './OnboardingChatCard';
 import { OFFBOARDING_PROMPT, offboardingDraftInput } from './offboarding';
 import { referenceFormInput } from './referenceForms';
 import { onboardingAccess, onboardingAction, runOnboardingAction, TODAY_NEW_HIRES, type OnboardingReply } from './onboardingChat';
-import { useEmployeeDatabase } from './ReferenceDataBoundary';
+import { useEmployeeDatabase, useTeamCloudDemo } from './ReferenceDataBoundary';
+import { readTeamChatPhoto, TeamCloudResult, type TeamChatResult, type TeamChatSelection } from './TeamCloudChat';
 import { forgetAssistantHistory, interruptUnfinished, restoreAssistantHistory, saveAssistantHistory,
   type AssistantHistory, type ChatMessage } from './assistantHistory';
 import { ControlError } from './operations';
@@ -158,7 +160,8 @@ export function HrSaasAssistant({host}: {host: HTMLDivElement | null}) {
 
 function AssistantSession({host,session}: {host: HTMLDivElement | null; session: HrSession}) {
   const employeeDatabase = useEmployeeDatabase();
-  const onboardingAllowed = isHrStaff(session) || (!employeeDatabase && session.mode === 'reference');
+  const teamCloud = useTeamCloudDemo();
+  const onboardingAllowed = !teamCloud && (isHrStaff(session) || (!employeeDatabase && session.mode === 'reference'));
   const [initial, setInitial] = useState<AssistantHistory | null>();
   const {chat_history_key,chat_history_expires_at} = session;
   useEffect(() => {
@@ -176,19 +179,20 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
   host: HTMLDivElement | null; initial: AssistantHistory | null; session: HrSession; onboardingAllowed: boolean;
 }) {
   const { refresh, readiness } = useHr();
-  const attendance = useCompanyAttendance();
+  const teamCloud = useTeamCloudDemo();
+  const attendance = useCompanyAttendance(!teamCloud);
   const location = useLocation(),
     navigate = useNavigate();
   const desk = location.pathname.replace(/\/$/, '') === '/hr/desk';
   const campusOpen = isWorkCampusView(location.search);
   const [deskRulesOnly, setDeskRulesOnly] = useState(initial?.deskRulesOnly ?? false);
   const rulesComposer = desk && deskRulesOnly;
-  const incomingTemplate = host ? new URLSearchParams(location.search).get('form') : null;
+  const incomingTemplate = host && !teamCloud ? new URLSearchParams(location.search).get('form') : null;
   const incoming =
     host && typeof location.state?.draftQuestion === "string"
       ? location.state.draftQuestion.trim()
       : "";
-  const [input, setInput] = useState(() =>
+  const [input, setInput] = useState<string>(() =>
       incoming.length >= 2 && incoming.length <= 500 ? incoming : initial?.input ?? "",
     ),
     [messages, setMessages] = useState<ChatMessage[]>(initial?.messages ?? []),
@@ -281,6 +285,8 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
     setReportImageLoading(false);
   }, []);
   const lastReportProfile = useRef<MemoReportId | null>(null);
+  const teamReport = useRef<string | null>(null);
+  const teamInquiry = useRef('');
   const reportFollowup = useRef<{ turnId: string; followup: MemoReportFollowup } | null>(null);
   const changeReportFollowup = useCallback((turnId: string, followup: MemoReportFollowup | null) => {
     if (followup) reportFollowup.current = { turnId, followup };
@@ -289,7 +295,7 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
   const pastedMemo = useRef(false);
   const memoReportInput = !ragDocument && (memoReportCommand(input)
     || isReportMemo(input, pastedMemo.current));
-  const longFormInput = longOnboardingInput || longOffboardingInput || longReferenceInput || !ragDocument && (
+  const longFormInput = teamCloud || longOnboardingInput || longOffboardingInput || longReferenceInput || !ragDocument && (
     Boolean(reportImage || memoReportInput) || (hasPersonalWork && (
       isFormDraftRequest(input) || isFormDraftNote(input) || recruitmentDraftCommand(input,waitingForRecruitmentRole) !== null
       || (activeRecruitment && (continuesRecruitment(input,activeRecruitment.design?.custom_recruitment)
@@ -303,23 +309,23 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
   const refreshAlerts = () => setAlertRevision(value => value + 1);
   useEffect(() => {
     setAlerts([]);
-    if (!hasPersonalWork) return;
+    if (teamCloud || !hasPersonalWork) return;
     const current = new AbortController();
     const load = () => void request<{ items: WorkAlert[] }>(WORK + '/alerts', 'GET', undefined, current.signal)
       .then(result => { if (!current.signal.aborted) setAlerts(result.items); }).catch(() => {});
     load();
     const timer = window.setInterval(() => { if (!document.hidden) load(); }, 60000);
     return () => { current.abort(); window.clearInterval(timer); };
-  }, [hasPersonalWork, session?.account_id, alertRevision]);
+  }, [hasPersonalWork, session?.account_id, alertRevision, teamCloud]);
   const payrollCatalog=useRef<Promise<boolean>|null>(null),lastDataQuery=useRef<CalculationDataQuery|null>(initial?.lastDataQuery ?? null);
   const getPayrollEnabled=useCallback(()=>{
     if(!payrollCatalog.current) payrollCatalog.current=request<{enabled:boolean}>(HR+'/calculation-data/catalog').then(value=>value.enabled===true).catch(()=>false);
     return payrollCatalog.current;
   },[]);
-  useEffect(()=>{if (!companySession) if (hasPersonalWork) void getPayrollEnabled()},[companySession, getPayrollEnabled, hasPersonalWork]);
+  useEffect(()=>{if (!teamCloud && !companySession && hasPersonalWork) void getPayrollEnabled()},[companySession, getPayrollEnabled, hasPersonalWork, teamCloud]);
   const [quickPrompts,setQuickPrompts]=useState(PROMPTS);
   useEffect(()=>{
-    if (companySession) return;
+    if (teamCloud || companySession) return;
     if (referenceMode) return;
     const current=new AbortController();
     void request<{items:{id:string;question:string;ready:boolean;frequency:number}[]}>(HR+'/answer-cache','GET',undefined,current.signal)
@@ -330,7 +336,7 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
       })
       .catch(()=>{});
     return()=>current.abort();
-  },[companySession,referenceMode]);
+  },[companySession,referenceMode,teamCloud]);
   const controller = useRef<AbortController | null>(null),
     sourceController = useRef<AbortController | null>(null),
     transcript = useRef<HTMLDivElement>(null),
@@ -513,9 +519,16 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
     setReportImageLoading(true);
     setReportImageDragging(false);
     setWorkLaunchError('');
-    let image: ReportImage;
+    let image: Pick<ReportImage, 'name' | 'memo'>;
+    let needsReview = false;
     try {
-      image = await readReportImage(file, AbortSignal.any([current.signal, AbortSignal.timeout(40000)]));
+      if (teamCloud) {
+        const scan = await readTeamChatPhoto(file);
+        image = { name: file.name, memo: scan.text };
+        needsReview = scan.needsReview;
+      } else {
+        image = await readReportImage(file, AbortSignal.any([current.signal, AbortSignal.timeout(40000)]));
+      }
     } catch (reason) {
       if (!current.signal.aborted) setWorkLaunchError(reason instanceof Error ? reason.message : '메모 이미지를 읽지 못했어요.');
       return;
@@ -530,6 +543,17 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
     if (!reportMemoWithinLimit(memo)) return;
     const label = ['메모 이미지 · ' + image.name, text.trim()].filter(Boolean).join('\n\n');
     setReportImage(null);
+    if (teamCloud) {
+      if (needsReview) {
+        setInput(memo);
+        setWorkLaunchError('판독한 내용을 확인하고 다시 보내 주세요.');
+        composer.current?.focus();
+        return;
+      }
+      const profile = report?.profile ?? memoReportHint(memo);
+      void sendTeam(memo, profile ? { profile } : {}, label);
+      return;
+    }
     openMemoReport(report?.profile ?? memoReportHint(memo) ?? 'auto', memo, label);
   }
 
@@ -570,8 +594,50 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
     return false;
   }
 
+  async function sendTeam(text: string, selection: TeamChatSelection = {}, label?: string) {
+    if (controller.current || resetting || reportUpload.current) return;
+    const question = text.trim();
+    if ((!question && !selection.template) || !reportMemoWithinLimit(question)) return;
+
+    const current = new AbortController();
+    const id = crypto.randomUUID();
+    const mail = isOutreachRequest(question);
+    const chosenReport = mail ? null : teamReport.current;
+    const options = mail ? { mail_context: teamInquiry.current }
+      : chosenReport ? { profile: chosenReport } : {};
+    const staffTurn = staff && /첫\s*출근|입사\s*안내|온보딩/u.test(question);
+    controller.current = current;
+    setPending(true);
+    setInput('');
+    setWorkLaunchError('');
+    setActiveId(id);
+    setMessages(previous => [...previous, { id, question: label ?? question, started: Date.now(), staffTurn }]);
+    try {
+      const result = await request<TeamChatResult>(TEAM_CHAT, 'POST',
+        { text: question, ...options, ...selection }, AbortSignal.any([current.signal, AbortSignal.timeout(30000)]));
+      current.signal.throwIfAborted();
+      if (!result || typeof result.kind !== 'string') throw new HrError(0, '업무 응답을 확인하지 못했어요.');
+      if (!mail && !Object.keys(selection).length && !chosenReport) teamInquiry.current = question;
+      if (chosenReport) teamReport.current = null;
+      setMessages(previous => previous.map(message => message.id === id ? { ...message, teamResult: result } : message));
+    } catch (reason) {
+      if (current.signal.aborted) return;
+      if (reason instanceof HrError && reason.status === 401) void refresh();
+      const error = reason instanceof Error ? reason.message : '팀 인사 업무에 연결하지 못했어요.';
+      setMessages(previous => previous.map(message => message.id === id ? { ...message, error } : message));
+      setInput(value => value || question);
+    } finally {
+      if (controller.current === current) {
+        controller.current = null;
+        setPending(false);
+        requestAnimationFrame(() => composer.current?.focus());
+      }
+    }
+  }
+
   async function send(text: string, formValues?: CalculationFormValues, dataOverride?:CalculationDataQuery|null,
     options: { rulesOnly?: boolean; selectedNotice?: string; investigationAction?: InvestigationAction; offboardingSelection?: OffboardingChoice } = {}) {
+    if (teamCloud) return sendTeam(text);
     const { rulesOnly = false, selectedNotice, investigationAction, offboardingSelection } = options;
     if (controller.current || resetting || reportUpload.current) return;
     let question = text.trim();
@@ -1201,6 +1267,8 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
       return;
     }
     conversationId.current = null;
+    teamReport.current = null;
+    teamInquiry.current = '';
     forgetAssistantHistory();
     rememberedQuestions.current = [];
     setConversationMemory(null);
@@ -1259,6 +1327,11 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
     }
   }
   function renderOutcome(message:ChatMessage,turnId:string) {
+    if (message.teamResult) return <TeamCloudResult result={message.teamResult} followup={sendTeam}
+      chooseReport={key => {
+        teamReport.current = key;
+        requestAnimationFrame(() => composer.current?.focus());
+      }} />;
     const isLatest=messages[messages.length-1]?.id===turnId;
     if (message.onboarding) {
       const next = message.onboarding.next;
@@ -1516,7 +1589,7 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
                 <button type="button" aria-pressed={!deskRulesOnly} disabled={pending || resetting} onClick={() => setDeskRulesOnly(false)}><Sparkles size={14}/>업무 전체</button>
                 <button type="button" aria-pressed={deskRulesOnly} disabled={pending || resetting || !!reportImage} onClick={() => setDeskRulesOnly(true)}><BookOpen size={14}/>규정만 묻기</button>
               </div>}
-              {hasPersonalWork && <button className="employee-work-attach" type="button" aria-label="파일 첨부·녹음" title="파일 첨부·녹음"
+              {hasPersonalWork && !teamCloud && <button className="employee-work-attach" type="button" aria-label="파일 첨부·녹음" title="파일 첨부·녹음"
                 disabled={pending || resetting || reportImageLoading} onClick={() => setWorkAttachment(!rulesComposer && (currentForm() || isFormDraftRequest(input)) ? 'form_draft' : 'rag_document')}><Paperclip size={17} /></button>}
               {!ragDocument && !rulesComposer && <>
                 <input type="file" hidden accept={REPORT_IMAGE_ACCEPT} ref={reportImageInput}
@@ -1587,21 +1660,23 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
             <h1>AI 업무 도우미</h1>
             <WorkCampusLink className="work-campus-entry" />
           </div>
-          <p>{companySession ? '본인 인사정보와 회사 승인 규정을 대조해 복지를 확인하세요.'
+          <p>{teamCloud ? '팀 시연 계정으로 인사 질문, 업무 조회, 양식 작성을 한 대화에서 진행하세요.'
+            : companySession ? '본인 인사정보와 회사 승인 규정을 대조해 복지를 확인하세요.'
             : hasPersonalWork ? '규정 질문부터 본인 기록 조회와 업무 신청까지 한 대화에서 진행하세요.'
             : '한전 규정을 확인하고, 직접 입력한 내용으로 계산하거나 신청서 초안을 작성하세요.'}</p>
         </div>
         <div>
-          {!companySession && (hasPersonalWork ? <button className="sa-toolbar-button" type="button" onClick={() => setWorkCatalog('examples')} disabled={pending || resetting}>업무 모음</button> :
+          {teamCloud && <a className="sa-toolbar-button" href="/hr">전체 인사 업무</a>}
+          {!teamCloud && !companySession && (hasPersonalWork ? <button className="sa-toolbar-button" type="button" onClick={() => setWorkCatalog('examples')} disabled={pending || resetting}>업무 모음</button> :
             <Link className="sa-toolbar-button" to="/hr/library">규정·양식</Link>)}
           {!companySession && !hasPersonalWork && <Link className="sa-toolbar-button" to="/hr/benefits">복지 혜택</Link>}
           {referenceMode && !ragDocument && messages.length > 0 && <button className="sa-toolbar-button" type="button"
             onClick={() => setReferenceLeaveOpen(true)}>휴가·휴직 기능</button>}
-          <CompanyAttendanceAccess state={attendance}/>
-          {hasPersonalWork && !companySession && <button className="sa-toolbar-button" type="button" disabled={pending || resetting}
+          {!teamCloud && <CompanyAttendanceAccess state={attendance}/>}
+          {hasPersonalWork && !teamCloud && !companySession && <button className="sa-toolbar-button" type="button" disabled={pending || resetting}
             onClick={() => void send('업무보고·전자결재 보여줘')}>업무보고·전자결재</button>}
           <button className="sa-toolbar-button" type="button" disabled={!canAttachReportImage || !!reportImage}
-            onClick={() => openMemoReport('auto', input.trim(), '메모로 보고서 작성')}>보고서 작성</button>
+            onClick={() => teamCloud ? void sendTeam(input.trim() || '보고서 작성해줘') : openMemoReport('auto', input.trim(), '메모로 보고서 작성')}>보고서 작성</button>
           <button
             className="sa-toolbar-button"
             onClick={() => setQuestionListOpen(true)}
@@ -1612,7 +1687,7 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
             <span>질문 목록</span>
             {!!messages.length && <b>{messages.length}</b>}
           </button>
-          {!companySession && <button
+          {!teamCloud && !companySession && <button
             className="sa-toolbar-button"
             aria-label="근거 자료"
             aria-pressed={panelOpen}
@@ -1637,7 +1712,8 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
         className={"sa-frame" + (panelOpen && !compact ? " with-evidence" : "")}
       >
         <section className="sa-chat" aria-label="인사 AI 대화">
-          {!desk && !companySession && <div className="sa-chat-topline">
+          {teamCloud && <div className="sa-chat-topline"><span>팀 시연 DB · 공개 법령과 게시처 근거</span></div>}
+          {!teamCloud && !desk && !companySession && <div className="sa-chat-topline">
             <span>
               <span className="ws-dot connected" />
               {ragDocument ? '내 업로드 PDF' : '답변용 한전 규정'}{" "}
@@ -1688,12 +1764,18 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
                   <Sparkles size={25} />
                 </span>
                 <h2>{ragDocument ? '업로드한 PDF에 질문해 보세요.' : referenceMode ? '휴가·휴직 업무' : '어떤 인사 업무를 도와드릴까요?'}</h2>
-                <p>{companySession ? '추천 이유와 확인이 필요한 정보를 규정 근거와 함께 보여드립니다.'
+                <p>{teamCloud ? '회의 메모를 붙여넣거나 복지, 수당, 인사 규정을 물어보세요.'
+                  : companySession ? '추천 이유와 확인이 필요한 정보를 규정 근거와 함께 보여드립니다.'
                   : ragDocument ? '확인할 인사 규정이나 조건을 입력하면 답변과 해당 페이지의 근거를 보여드립니다.'
                   : referenceMode ? '할 일을 선택하거나 채팅에 직접 입력하세요.' : '연결된 한전 참고 규정에서 근거를 찾아 안내합니다.'}</p>
                 {!ragDocument && referenceMode && <ReferenceLeaveFeatures disabled={pending || resetting} ask={question => void send(question)} />}
                 {!ragDocument && !referenceMode && <div className="sa-prompts">
-                  {(attendance.session ? ATTENDANCE_PROMPTS[attendance.session.role].map(question=>({topic:'회사 근태',question}))
+                  {(teamCloud ? [
+                    { topic: '보고서', question: '보고서 작성해줘' },
+                    { topic: '복지', question: '내 복지 추천해줘' },
+                    { topic: '공개 법령', question: '근로기준법 제60조 알려줘' },
+                    ...(staff ? [{ topic: '입사 안내', question: '첫 출근 안내' }] : []),
+                  ] : attendance.session ? ATTENDANCE_PROMPTS[attendance.session.role].map(question=>({topic:'회사 근태',question}))
                     : companySession ? COMPANY_WELFARE_PROMPTS : [
                     ...(hasPersonalWork ? PERSONAL_PROMPTS : quickPrompts),
                     ...(onboardingAllowed ? [{ topic: '입사', question: TODAY_NEW_HIRES }] : []),
@@ -1712,7 +1794,7 @@ function AssistantConversation({host,initial,session,onboardingAllowed}: {
                     </button>
                   ))}
                 </div>}
-                {!companySession && !ragDocument && <button
+                {!teamCloud && !companySession && !ragDocument && <button
                   className="sa-find-original"
                   onClick={() => {
                     setSourceMode("search");

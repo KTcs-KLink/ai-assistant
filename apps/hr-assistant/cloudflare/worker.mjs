@@ -322,6 +322,9 @@ async function handle(request, env) {
   if (cloudDemo && (path === "/hr" || path === "/hr/")) {
     return env.ASSETS.fetch(new Request(new URL("/hr", url), request));
   }
+  if (cloudDemo && ["/hr/assistant", "/hr/assistant/", "/hr/login", "/hr/login/"].includes(path)) {
+    return env.ASSETS.fetch(new Request(new URL("/assistant-app", url), request));
+  }
   if (path === "/") return Response.redirect(new URL("/hr/login?view=personal", url), 303);
   if (path === "/hr" || path.startsWith("/hr/")) return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
   return env.ASSETS.fetch(request);

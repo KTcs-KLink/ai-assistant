@@ -16,6 +16,7 @@ import type { OnboardingReply } from './onboardingChat';
 import type { ChatWorkspaceRequest } from './chatWorkspaceCommands';
 import type { CalculationDataQuery } from '../calculations/calculationData';
 import type { UploadedPdf } from './PdfRag';
+import type { TeamChatResult } from './TeamCloudChat';
 
 export interface ChatMessage {
   id: string;
@@ -50,6 +51,7 @@ export interface ChatMessage {
   requestId?: string;
   steps?: ChatMessage[];
   label?: string;
+  teamResult?: TeamChatResult;
 }
 
 export interface AssistantHistory {
@@ -171,7 +173,7 @@ export function interruptUnfinished(message: ChatMessage): ChatMessage {
       || message.recruitmentReview || message.referenceLeave || message.outreach || message.memoReport
       || message.reportChoice || message.attendance || message.exitMailRequest
       || message.recruitment || message.onboarding || message.recruitmentArchive || message.recruitmentTemplates
-      || message.workspace || message.clarification || message.error) return message;
+      || message.workspace || message.clarification || message.teamResult || message.error) return message;
   return {...message, interrupted:true};
 }
 
