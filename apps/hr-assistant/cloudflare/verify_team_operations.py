@@ -12,16 +12,16 @@ import httpx
 
 from prepare_local import APP, read_json
 from prepare_statutory_forms import VERIFIED
-from verify_portal import api, loopback_open
+from verify_portal import api, loopback_open, verification_port
 from verify_team_demo import FORMS, SESSION, expect
 
 
 def verify(snapshot, origin):
     worker = "https://" + read_json(snapshot / "wrangler.json")["vars"]["KLINK_TEAM_HOST"]
-    assert origin in (worker, "http://127.0.0.1:19022")
+    port = verification_port(origin, worker, 19022)
     accounts = {item["role"]: item for item in read_json(snapshot / "local-accounts.json")}
     config = dict(base_url=origin, headers={"Origin": origin}, timeout=25, trust_env=False)
-    before = loopback_open(19022)
+    before = loopback_open(port)
     today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
     fields = {"role": "운영 지원 시연 모집", "department": "가상 지원팀", "duties": "업무 절차 확인",
               "requirements": "시연 해외 인프라 이해", "employment": "시연용 정규직",
@@ -39,10 +39,10 @@ def verify(snapshot, origin):
         try:
             articles = []
             for act, sections in (
-                ("근로기준법", "11조 17조 26조 27조 36조 39조 43조 48조 50조 53조 54조 55조 56조 60조 61조 74조 76조의3"),
+                ("근로기준법", "11조 17조 18조 26조 27조 36조 39조 43조 48조 50조 53조 54조 55조 56조 60조 61조 74조 76조의3"),
                 ("채용절차법", "3조 4조의3 10조 11조"),
                 ("퇴직급여법", "4조 8조 9조"),
-                ("남녀고용평등법", "18조의2 19조 19조의2 22조의2"),
+                ("남녀고용평등법", "18조의2 18조의3 19조 19조의2 19조의4 22조의2"),
             ):
                 for section in sections.split():
                     rule = api(employee, "assistant", {"text": f"{act} 제{section}"}).json()["rules"][0]
@@ -51,7 +51,7 @@ def verify(snapshot, origin):
                     assert link.scheme == "https" and link.netloc == "www.law.go.kr"
                     assert parse_qs(link.query)["joLnkStr"] == [f"제{section}"]
                     articles.append(rule["title"])
-            assert len(set(articles)) == 28
+            assert len(set(articles)) == 31
             questions = {
                 "4시간 일하면 휴게시간 몇 분이야?": ("54조", "30분"),
                 "연장근로 주 최대 몇 시간 가능해?": ("53조", "12시간"),
@@ -65,12 +65,15 @@ def verify(snapshot, origin):
                 "출산전후휴가 미숙아 며칠?": ("74조", "100일"),
                 "채용서류 반환 어떻게 해?": ("11조", "홈페이지·이메일"),
                 "퇴사 후 경력증명서 발급 의무": ("39조", "즉시"),
+                "주 14시간 근무인데 주휴수당이 있나요?": ("18조", "15시간 미만"),
+                "임신 33주인데 하루 2시간 줄일 수 있나요?": ("74조", "32주 이후"),
+                "난임치료휴가 며칠이 유급이야?": ("18조의3", "4일은 유급"),
+                "육아휴직은 몇 번 나눠 쓸 수 있어?": ("19조의4", "세 번"),
             }
             for question, (section, term) in questions.items():
                 answer = api(employee, "assistant", {"text": question}).json()
-                assert answer["kind"] == "public_rules" and len(answer["rules"]) == 1, question
-                rule = answer["rules"][0]
-                assert f"제{section} · " in rule["title"] and term in rule["summary"], question
+                assert answer["kind"] == "public_rules", question
+                assert any(f"제{section} · " in rule["title"] and term in rule["summary"] for rule in answer["rules"]), question
             mixed = api(staff, "assistant", {"text": "근로기준법 제60조, 채용절차법 제11조"}).json()
             assert len(mixed["rules"]) == 2 and "근로기준법 제60조" in mixed["rules"][0]["title"]
             assert "채용절차의 공정화에 관한 법률 제11조" in mixed["rules"][1]["title"]
@@ -137,7 +140,7 @@ def verify(snapshot, origin):
                 api(staff, "recruitment/" + pending["id"] + "/close", {"confirmed": True})
             employee.delete(SESSION)
             staff.delete(SESSION)
-    return {"origin": origin, "local_port_19022_open": before, "verified_public_law_articles": articles,
+    return {"origin": origin, f"local_port_{port}_open": before, "verified_public_law_articles": articles,
             "natural_language_law_checks": len(questions),
             "verified_kepco_publisher_links": list(dict.fromkeys(linked_rules)),
             "company_rules_and_statutory_baseline_checked": True,

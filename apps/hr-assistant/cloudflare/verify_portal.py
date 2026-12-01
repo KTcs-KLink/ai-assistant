@@ -5,6 +5,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import socket
+from urllib.parse import urlsplit
 from uuid import uuid4
 from xml.etree import ElementTree
 from zipfile import ZipFile
@@ -107,10 +108,19 @@ def loopback_open(port):
         return sock.connect_ex(("127.0.0.1", port)) == 0
 
 
+def verification_port(origin, deployment, default):
+    if origin == deployment:
+        return default
+    port = urlsplit(origin).port
+    if port is None or not 1024 <= port <= 65535 or origin != f"http://127.0.0.1:{port}":
+        raise ValueError("Use the configured deployment or an exact loopback origin")
+    return port
+
+
 def verify(snapshot, origin):
     deployment = "https://" + read_json(snapshot / "wrangler.json")["vars"]["KLINK_TEAM_HOST"]
-    assert origin in (deployment, "http://127.0.0.1:19018")
-    local_worker = loopback_open(19018)
+    port = verification_port(origin, deployment, 19018)
+    local_worker = loopback_open(port)
     accounts = {account["role"]: account for account in read_json(snapshot / "local-accounts.json")}
     config = dict(base_url=origin, headers={"Origin": origin}, timeout=25, trust_env=False)
     with httpx.Client(**config) as employee, httpx.Client(**config) as staff:
@@ -183,8 +193,8 @@ def verify(snapshot, origin):
             employee.delete(SESSION)
             staff.delete(SESSION)
     return {
-        "origin": origin, "cloudflare_worker": True, "local_port_19018_open": local_worker,
-        "local_port_19018_open_after": loopback_open(19018), "role_specific_reports": reports,
+        "origin": origin, "cloudflare_worker": True, f"local_port_{port}_open": local_worker,
+        f"local_port_{port}_open_after": loopback_open(port), "role_specific_reports": reports,
         "verified_template_exports": list(forms), "verified_synthetic_record_groups": list(RECORDS),
         "leave_review_return_and_two_approvals": True, "issued_demo_certificate_pdf": True,
         "onboarding_choices": len(hires["choices"]), "onboarding_only_missing_item_prompted": True,
