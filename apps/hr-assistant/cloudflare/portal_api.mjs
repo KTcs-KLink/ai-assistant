@@ -6,6 +6,7 @@ import { isPublicLawRequest, publicRuleAnswer } from "./public_labor_rules.mjs";
 import { kepcoPublisherReference } from "./kepco_publisher.mjs";
 import { publishJob } from "./recruitment.mjs";
 import { isWelfareQuestion, welfareRecommendations } from "./welfare.mjs";
+import { allowanceInputs, leaveInputs } from "./manual_calculations.mjs";
 import {
   LedgerCheck, commitLedgerApproval, effectSummary, evidenceFor, ledgerDate, ledgerQuote, ledgerTemplate, ledgerView, planLedger,
 } from "./time_ledger.mjs";
@@ -236,11 +237,16 @@ async function assistant(request, env, current, forward, profile, json, problem,
   if (/승인\s*수당\s*원장|수당\s*(?:조정|반영)\s*내역/u.test(text)) {
     return json({ kind: "record", record: await ledgerView(env, current.username, "승인 수당 원장") });
   }
-  const calcRequest = /(?:수당.{0,14}(?:시연\s*)?(?:계산|검증)|(?:계산|검증).{0,14}수당)/u.test(text);
+  const calcRequest = /(?:수당.{0,14}(?:계산|검증|산정|얼마)|(?:계산|검증|산정).{0,14}수당)/u.test(text);
   const date = calcRequest ? ledgerDate(text) : null;
   const calcRule = /계산\s*(?:법|기준|방법|공식|근거)|(?:법령|법적|법정)\s*(?:근거|기준)/u.test(text);
-  if (calcRequest && (date || !calcRule)) {
-    if (!date) return json({ kind: "message", text: "시연 근태와 통상임금으로 수당을 계산할 날짜를 입력해 주세요. 예시 2026-11-13 수당 계산" });
+  const isReport = input.profile || /(?:보고서|회의록).{0,12}(?:작성|만들)/u.test(text);
+  if (!isReport && !calcRule) {
+    const leave = leaveInputs(text);
+    if (leave) return json(leave);
+    if (calcRequest && (!date || /시급|직접\s*입력/u.test(text))) return json(allowanceInputs(text));
+  }
+  if (!isReport && date) {
     try {
       return json(await ledgerQuote(env, current.username, date));
     } catch (error) {

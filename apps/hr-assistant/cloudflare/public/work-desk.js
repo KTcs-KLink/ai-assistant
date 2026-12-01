@@ -131,6 +131,70 @@ function drawAllowance(area, quote, followup) {
   }
 }
 
+function drawManualAllowance(area, values) {
+  put(area, "h3", "통상시급 직접 입력");
+  put(area, "p", "시급과 근무시간을 확인해 주세요. 등록된 근태로 계산하려면 날짜와 함께 ‘수당 계산’을 입력하세요.");
+  const fields = put(area, "div", "");
+  fields.className = "desk-fields";
+  const wage = fieldControl(fields, { key: "wage", label: "통상시급(원)", required: true }, values.wage, false);
+  wage.inputMode = "decimal";
+  const kindLabel = put(fields, "label", "");
+  put(kindLabel, "span", "근무 구분 *");
+  const kind = document.createElement("select");
+  kind.append(new Option("구분을 선택해 주세요", ""), new Option("평일", "workday"), new Option("휴일", "holiday"));
+  kind.value = values.kind;
+  kindLabel.append(kind);
+  const times = [["actual", "실근무(분)"], ["overtime", "인정 연장(분)"], ["night", "야간(분)"]];
+  const controls = times.map(([key, label]) => {
+    const control = fieldControl(fields, { key, label, kind: "number", required: true }, values[key], false);
+    control.min = "0";
+    control.max = "1440";
+    return control;
+  });
+  const updateOvertime = () => { controls[1].disabled = kind.value === "holiday"; };
+  kind.addEventListener("change", updateOvertime);
+  updateOvertime();
+  put(fields, "p", "인정 연장이나 야간 근무가 없으면 0을 입력하세요. 휴일은 실근무 시간으로 구간을 계산합니다.");
+  const resultArea = put(area, "div", "");
+  resultArea.setAttribute("aria-live", "polite");
+  fields.addEventListener("input", () => resultArea.replaceChildren());
+  button(area, "통상시급·근무시간 확인 후 계산", async () => {
+    resultArea.replaceChildren();
+    const [actual, overtime, night] = controls.map((control) => control.valueAsNumber);
+    const result = await json("work-allowance", "POST", {
+      wage: wage.value.trim().replaceAll(",", ""), kind: kind.value, actual,
+      overtime: kind.value === "holiday" ? 0 : overtime, night, verified: true,
+    });
+    put(resultArea, "strong", "수당 참고액 " + result.reference_total_krw.toLocaleString("ko-KR") + "원");
+    const link = put(put(resultArea, "p", ""), "a", "근로기준법 제56조");
+    link.href = result.source_url;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+  });
+}
+
+function drawManualLeave(area, values) {
+  put(area, "h3", "연차 잔여시간 직접 계산");
+  put(area, "p", "부여분 한 건의 부여일수와 사용시간을 입력하세요. 30분 단위로 계산합니다.");
+  const fields = put(area, "div", "");
+  fields.className = "desk-fields";
+  const granted = fieldControl(fields, { key: "granted_days", label: "부여일수(일)", required: true }, values.granted_days, false);
+  const used = fieldControl(fields, { key: "used_hours", label: "사용시간(시간)", required: true }, values.used_hours, false);
+  granted.inputMode = used.inputMode = "decimal";
+  const resultArea = put(area, "p", "");
+  resultArea.setAttribute("aria-live", "polite");
+  fields.addEventListener("input", () => resultArea.replaceChildren());
+  button(area, "1일 8시간 기준으로 계산", async () => {
+    resultArea.replaceChildren();
+    const result = await json("leave-balance", "POST", {
+      granted_days: granted.value.trim(), used_hours: used.value.trim(), standard_work: true,
+    });
+    const hours = result.remaining_hours.toLocaleString("ko-KR");
+    const days = result.remaining_days.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
+    put(resultArea, "strong", `입력값 기준 잔여 ${hours}시간 (${days}일)`);
+  });
+}
+
 function drawMail(area, draft, onChanged) {
   put(area, "h3", "담당 부서 문의 메일");
   const fields = put(area, "div", "");
@@ -256,6 +320,14 @@ function draw(result, item, area = el("desk-result"), actions = deskActions) {
   }
   if (result.kind === "allowance_quote") {
     drawAllowance(area, result, actions.followup);
+    return;
+  }
+  if (result.kind === "manual_allowance") {
+    drawManualAllowance(area, result.values);
+    return;
+  }
+  if (result.kind === "manual_leave") {
+    drawManualLeave(area, result.values);
     return;
   }
   if (result.kind === "mail_draft") {

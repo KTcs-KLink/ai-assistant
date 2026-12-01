@@ -1,3 +1,5 @@
+import { leaveBalance } from "./manual_calculations.mjs";
+
 const TEAM = "/api/team-demo";
 const FORM = "/api/benefits/hr/work/public-forms/";
 const LAW = "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1025590459";
@@ -98,6 +100,15 @@ export async function teamDemo(request, env, current, now, path, json, problem) 
   if (method === "POST" && path === TEAM + "/work-allowance") {
     const result = allowance(await readInput(request));
     return result ? json(result) : problem(422, "통상시급, 근무 구분, 실근무·인정 연장·야간 시간을 확인해 주세요.");
+  }
+  if (method === "POST" && path === TEAM + "/leave-balance") {
+    const input = await readInput(request);
+    try {
+      return json(leaveBalance(input));
+    } catch (error) {
+      if (error instanceof RangeError) return problem(422, error.message);
+      throw error;
+    }
   }
   if (method === "GET" && path === TEAM + "/onboarding") {
     if (current.role !== "hr_staff") return problem(403, "입사 안내에는 인사담당자 권한이 필요합니다.");
