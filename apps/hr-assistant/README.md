@@ -10,6 +10,20 @@
 | `scripts/` | 로컬 실행, 시연 데이터 준비, 기존 검사 |
 | `licenses/` | 글꼴과 문서 처리 라이브러리 고지 |
 
+## 팀 Git만 받아서 시연하기
+
+Python 3.11과 Node.js 22.12 이상에서 `apps/hr-assistant` 폴더를 열고 실행합니다.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r server/requirements.txt
+.\.venv\Scripts\python.exe cloudflare/launch_git_demo.py
+```
+
+일반 의존성 설치와 화면 빌드를 마치면 [로컬 인사 채팅](http://127.0.0.1:18890/hr/assistant)이 열립니다. 초기 가상 데이터, 일반 사용자와 인사담당자 시연 계정은 실행 시 생성됩니다. 계정 안내 파일과 시연 폴더 경로는 콘솔에 표시됩니다. 저장한 시연 상태를 다시 열려면 같은 실행 명령에 `--snapshot <시연 폴더>`를 붙입니다.
+
+이 환경에서 공개 법령 31개 조문의 답변과 근거, 한전 게시처 링크, K:LINK Word 양식, 법규 별지 PDF 2개를 이용할 수 있습니다. 보호된 한전 문서 본문·검색 색인과 제3자 양식 보관본은 별도 이용 근거가 있는 환경에서 연결합니다. 회사 DB와 실제 메일은 운영 계정으로 별도 연결합니다. [포함 PDF 및 게시기관](demo-data/statutory-forms/README.md)
+
 ## 저장소에서 시연하기
 
 Python 3.11과 Node.js 22.12 이상으로 `apps/hr-assistant`에서 실행합니다.

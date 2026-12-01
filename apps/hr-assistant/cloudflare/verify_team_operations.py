@@ -26,7 +26,8 @@ def verify(snapshot, origin):
     fields = {"role": "운영 지원 시연 모집", "department": "가상 지원팀", "duties": "업무 절차 확인",
               "requirements": "시연 해외 인프라 이해", "employment": "시연용 정규직",
               "start": today, "end": today, "apply": "시연 페이지", "documents": "시연 지원서 PDF"}
-    test_file = (snapshot / "cloud-certificate.pdf").read_bytes()
+    certificate = snapshot / ("cloud-certificate.pdf" if origin == worker else "local-certificate.pdf")
+    test_file = (certificate if certificate.is_file() else snapshot / "cloud-certificate.pdf").read_bytes()
     pending = None
     with httpx.Client(**config) as applicant, httpx.Client(**config) as employee, httpx.Client(**config) as staff:
         for role, client in (("employee", employee), ("hr_staff", staff)):

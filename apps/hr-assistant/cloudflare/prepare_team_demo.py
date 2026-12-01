@@ -17,9 +17,20 @@ from prepare_portal import prepare as prepare_portal
 
 
 MATCHED_FORM_PAGES = {
+    "acrc_recruitment_notice": (41, 42, 43, 44, 45, 46, 47, 48),
+    "attendance_correction": (27,),
+    "bohun_housing_loan": (728,),
+    "candidate_submissions": (8,),
     "cooperation_letter": (14,),
-    "kocca_internal_report": (14, 15),
+    "domestic_travel_expense": (645,),
     "employee_certificate_request": (465,),
+    "exit_clearance": (53,),
+    "kocca_internal_report": (14, 15),
+    "public_trip_report": (17,),
+    "purchase_requisition": (10,),
+    "staff_self_evaluation": (4, 5),
+    "system_access": (11,),
+    "training_open_course": (31,),
 }
 
 
@@ -85,7 +96,7 @@ def onboarding(output):
                                  "[K:LINK 시연] 첫 출근 안내", body)))
 
 
-def build(subdomain, database_id, ocr_dependencies):
+def build(subdomain, database_id, ocr_dependencies, *, local_only=False):
     if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", subdomain):
         raise ValueError("Use the registered Workers account subdomain")
     database_id = str(UUID(database_id))
@@ -111,8 +122,9 @@ def build(subdomain, database_id, ocr_dependencies):
     (snapshot / ".dev.vars").write_text(f"AUTH_PEPPER={pepper}\n", encoding="ascii")
     (snapshot / "local-accounts.json").write_text(json.dumps(accounts), encoding="utf-8")
     configuration = {
-        "name": "hr-demo", "main": "../../worker.mjs", "compatibility_date": "2026-11-30",
-        "workers_dev": True, "preview_urls": False,
+        "name": "klink-hr-git-local" if local_only else "hr-demo",
+        "main": "../../worker.mjs", "compatibility_date": "2026-11-30",
+        "workers_dev": not local_only, "preview_urls": False,
         "vars": {"KLINK_RUNTIME_SCOPE": "TEAM_CLOUD_DEMO", "KLINK_TEAM_HOST": host},
         "assets": {"directory": "./assets", "binding": "ASSETS", "run_worker_first": True},
         "d1_databases": [{"binding": "DB", "database_name": "klink-hr-team-demo", "database_id": database_id}],

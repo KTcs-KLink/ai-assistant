@@ -26,6 +26,8 @@ python cloudflare/export_vectors.py <bundle.zip> <8890-source-workspace> <snapsh
 
 prepare_team_demo.py는 등록된 Workers 하위 도메인과 시연 전용 D1 ID를 받아 클라우드 설정을 생성합니다. seed.sql에는 시연 계정 해시, 가상 인사 정보, 문서 검토용 테이블과 게시처 링크를 넣습니다. AUTH_PEPPER는 Worker 비밀값으로 등록합니다. 화면과 업무 API는 D1과 Workers 정적 파일 바인딩으로 동작합니다.
 
+팀 Git에서 받은 코드와 공개 이용 자료를 로컬에서 실행할 때는 `python cloudflare/launch_git_demo.py`를 사용합니다. 화면, OCR, 로컬 D1과 시연 계정을 준비하고 18890에서 엽니다. [실행 안내](../README.md#팀-git만-받아서-시연하기)
+
 앱 의존성이 설치된 Python으로 아래 명령을 실행합니다.
 
 ```powershell
@@ -60,4 +62,4 @@ python cloudflare/prepare_team_demo.py <workers-subdomain> <d1-database-id>
 - 외부 재사용 근거를 확인한 한전 원문과 보관 양식은 prepare_allowed_team_assets.py로 승인된 지문의 원본만 준비합니다. 근거 파일은 `forms`와 `sources` 배열을 가지며, 항목에 원본 `sha256`과 `reuse_reference`를 씁니다. 양식에는 목록의 `key`가 함께 필요합니다. 생성된 team-authorized-assets.sql을 적용한 뒤 같은 스냅샷을 배포합니다.
 - 팀판에서 검색 결과와 원문 다운로드는 재사용 근거가 연결된 파일에 한해 제공합니다. 공개 법령의 기존 응답과 소관 기관의 허용 범위가 확인된 법령·규칙 서식은 팀판에서 별도로 볼 수 있습니다.
 - 채팅에서 한전 규정 제목이나 업무를 입력하면 한전이 게시한 규정 목록에서 해당 제목을 열 수 있습니다. 게시처 링크에는 미리 확인한 문서 제목만 검색어로 사용합니다.
-- 국가법령정보센터의 현행 조문 28개를 대조한 요약으로 근로조건·채용·근태·휴가·급여·퇴직급여·증명서 질문에 답합니다. 관련 한전 문의에는 공개 법령과 공식 사규 게시처를 함께 표시합니다.
+- 국가법령정보센터의 현행 조문 31개를 대조한 요약으로 근로조건·채용·근태·휴가·급여·퇴직급여·증명서 질문에 답합니다. 관련 한전 문의에는 공개 법령과 공식 사규 게시처를 함께 표시합니다.
